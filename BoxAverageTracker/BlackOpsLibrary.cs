@@ -591,8 +591,20 @@ namespace BoxAverageTracker
 
                 if (m_BlackOpsProcess == null)
                 {
-                    Process[] processes = Process.GetProcessesByName("plutonium-bootstrapper-win32");
+                    Process[] processes = Process.GetProcessesByName("BlackOps");
                     int count = processes.Length;
+
+                    if (count <= 0)
+                    {
+                        processes = Process.GetProcessesByName("BGamerT5");
+                        count = processes.Length;
+                    }
+
+                    if (count <= 0)
+                    {
+                        processes = Process.GetProcessesByName("plutonium-bootstrapper-win32");
+                        count = processes.Length;
+                    }
 
                     if (m_BlackOpsProcess != null && count <= 0)
                     {

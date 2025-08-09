@@ -1,12 +1,12 @@
 # BoxAverageTracker
-An automatic box tracker for Plutonium T5.
+An automatic box tracker for Call of Duty: Black Ops.
 
-# [Download]()
+# [Download](https://gitlab.com/-/project/72694878/uploads/a9ca6a45bad0d747fcc5fe36068f6f4c/BoxAverageTracker.exe)
 
 ## Using the Tracker
-1. Disable the Plutonium anticheat by clicking the smaller button next to the play button.
-2. Simply open it along side the game.
-3. Once you have all your weapons, right click it and click "Finish Setup".
+1. Simply open it along side the game.
+2. Once you have all your weapons, right click it and click "Finish Setup".
+3. If using Plutonium, disable the anticheat by clicking the smaller button next to the play button.
 
 ## Credits
 - Furret for making the original.
