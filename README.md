@@ -1,7 +1,7 @@
 # BoxAverageTracker
 An automatic box tracker for Call of Duty: Black Ops.
 
-# [DOWNLOAD](https://gitlab.com/-/project/72694878/uploads/4f2e5324f6b93a1c9662a917c73e72be/BoxAverageTracker.exe)
+# [DOWNLOAD](https://gitlab.com/-/project/72694878/uploads/3f5eaa86c54f4559ab2f89c6eb479693/BoxAverageTracker.exe)
 
 ## Using the Tracker
 1. Simply open it along side the game.
