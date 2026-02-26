@@ -29,7 +29,7 @@
 			<MenuItem Header="Set font" Click="SetTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set average font" Click="SetAverageTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set weapons being counted/displayed" Click="ShowCounting" IsCheckable="False"/>
-			<MenuItem Header="Set weapons you're trading" Click="ShowTrading" IsCheckable="False"/>
+			<MenuItem Header="Set weapons being traded" Click="ShowTrading" IsCheckable="False"/>
 			<MenuItem Header="Load game" Click="LoadGame" IsCheckable="False"/>
             <MenuItem Header="Save game" Click="SaveGame" IsCheckable="False"/>
             <MenuItem Header="Export stats" Click="RightClick_Export" IsCheckable="False"/>
