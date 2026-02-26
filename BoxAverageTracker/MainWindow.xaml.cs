@@ -16,6 +16,9 @@ namespace BoxAverageTracker
     public partial class MainWindow : Window
     {
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(true, SaveApplicationConfig));
+
         public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
         public static DependencyProperty SelectedMapProperty = DependencyProperty.Register("SelectedMap", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
         public static DependencyProperty TotalHeightProperty = DependencyProperty.Register("TotalHeight", typeof(int), typeof(MainWindow), new PropertyMetadata(100, SaveApplicationConfig));
@@ -41,6 +44,18 @@ namespace BoxAverageTracker
         {
             get => (int)GetValue(BoxHitsCountProperty);
             set => SetValue(BoxHitsCountProperty, value);
+        }
+
+        public int CurrentBoxHitsCount
+        {
+            get => (int)GetValue(CurrentBoxHitsCountProperty);
+            set => SetValue(CurrentBoxHitsCountProperty, value);
+        }
+
+        public bool ShowCurrentBoxHits
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ShowCurrentBoxHitsProperty));
+            set => Dispatcher.Invoke(() => SetValue(ShowCurrentBoxHitsProperty, value));
         }
 
         public ObservableCollection<KeyValuePair<string, float>> WeaponAverages
@@ -83,6 +98,11 @@ namespace BoxAverageTracker
         {
             get => (float)GetValue(TextSizeProperty);
             set => SetValue(TextSizeProperty, value);
+        }
+
+        public float SmallerTextSize
+        {
+            get => TextSize * 0.83f;
         }
 
         public bool AutoDisplay
@@ -385,6 +405,8 @@ namespace BoxAverageTracker
                                         if (!inventoryHasChanged && !ammoBought)
                                         {
                                             SetBoxHits(GetBoxHits() + 1);
+                                            SetCurrentBoxHits(GetCurrentBoxHits() + 1);
+
                                             isBoxRandomizing = true;
                                             timeSinceLastRandom = 0;
 
@@ -409,6 +431,7 @@ namespace BoxAverageTracker
                                         if (!m_WeaponsToNotCount.Any(x => x == "Teddy bear"))
                                         {
                                             m_WeaponsGotten["Teddy bear"].Add(GetBoxHits());
+                                            SetCurrentBoxHits(0);
                                             mustUpdate = true;
                                         }
                                     }
@@ -534,6 +557,7 @@ namespace BoxAverageTracker
         private void ResetTracking()
         {
             SetBoxHits(0);
+            SetCurrentBoxHits(0);
             m_SetupDone = false;
             var tmpWeaponsGotten = new Dictionary<string, List<int>>(m_WeaponsGotten);
             foreach (var x in m_WeaponsGotten)
@@ -1658,6 +1682,16 @@ namespace BoxAverageTracker
             Application.Current.Dispatcher.Invoke(() => (BoxHitsCount = value));
         }
 
+        private int GetCurrentBoxHits()
+        {
+            return Application.Current.Dispatcher.Invoke(() => CurrentBoxHitsCount);
+        }
+
+        private void SetCurrentBoxHits(int value)
+        {
+            Application.Current.Dispatcher.Invoke(() => (CurrentBoxHitsCount = value));
+        }
+
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton == MouseButton.Left)
@@ -1741,6 +1775,10 @@ namespace BoxAverageTracker
 
             toWrite += "Total hits : ";
             toWrite += BoxHitsCount.ToString();
+            toWrite += "\n";
+
+            toWrite += "Current hits : ";
+            toWrite += CurrentBoxHitsCount.ToString();
             toWrite += "\n";
 
             foreach (var weapon in m_WeaponsGotten)
@@ -1845,6 +1883,10 @@ namespace BoxAverageTracker
             toWrite += BoxHitsCount.ToString();
             toWrite += "\n\n";
 
+            toWrite += "Current hits=";
+            toWrite += CurrentBoxHitsCount.ToString();
+            toWrite += "\n\n";
+
             foreach (var weapon in m_WeaponsGotten)
             {
                 if (weapon.Value.Count > 0)
@@ -1914,6 +1956,14 @@ namespace BoxAverageTracker
             }
         }
 
+        private void ToggleShowCurrentHits(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem)
+            {
+                ShowCurrentBoxHits = menuItem.IsChecked;
+            }
+        }
+
         private void AboutClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.MessageBox.Show("Version 1.8", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
@@ -1972,6 +2022,7 @@ namespace BoxAverageTracker
                 string totalHeight = fileText.FirstOrDefault(x => x.StartsWith("TotalHeight=")).Substring("TotalHeight=".Length);
                 string totalWidth = fileText.FirstOrDefault(x => x.StartsWith("TotalWidth=")).Substring("TotalWidth=".Length);
                 string autoDisplay = fileText.FirstOrDefault(x => x.StartsWith("AutoDisplay=")).Substring("AutoDisplay=".Length);
+                string showCurrentHits = fileText.FirstOrDefault(x => x.StartsWith("ShowCurrentHits=")).Substring("ShowCurrentHits=".Length);
 
                 TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
                 TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
@@ -1986,6 +2037,7 @@ namespace BoxAverageTracker
                 TotalHeight = int.Parse(totalHeight);
                 TotalWidth = int.Parse(totalWidth);
                 AutoDisplay = bool.Parse(autoDisplay);
+                ShowCurrentBoxHits = bool.Parse(showCurrentHits);
             }
         }
 
@@ -2044,6 +2096,10 @@ namespace BoxAverageTracker
 
             toWrite += "AutoDisplay=";
             toWrite += AutoDisplay.ToString();
+            toWrite += "\n";
+
+            toWrite += "ShowCurrentHits=";
+            toWrite += ShowCurrentBoxHits.ToString();
             toWrite += "\n";
 
             File.WriteAllText(createdFilepath, toWrite);

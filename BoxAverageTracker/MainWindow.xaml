@@ -18,13 +18,16 @@
     </WindowChrome.WindowChrome>
 
     <Window.Resources>
-        <ContextMenu x:Key="MainMenu">
+		<BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+		<ContextMenu x:Key="MainMenu">
             <MenuItem Header="Finish setup" Click="RightClick_EndSetup" IsCheckable="False"/>
             <MenuItem Header="Counting..." Click="ShowCounting" IsCheckable="False"/>
             <MenuItem Header="Set font..." Click="SetTextFont" IsCheckable="False"/>
             <MenuItem Header="Set average font..." Click="SetAverageTextFont" IsCheckable="False"/>
             <MenuItem Header="Auto display" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
-            <MenuItem Header="Load game" Click="LoadGame" IsCheckable="False"/>
+			<MenuItem Header="Show current hits" Click="ToggleShowCurrentHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
+			<MenuItem Header="Load game" Click="LoadGame" IsCheckable="False"/>
             <MenuItem Header="Save game" Click="SaveGame" IsCheckable="False"/>
             <MenuItem Header="Export stats" Click="RightClick_Export" IsCheckable="False"/>
             <MenuItem Header="About" Click="AboutClick" IsCheckable="False"/>
@@ -34,42 +37,53 @@
 
     <Viewbox Margin="5">
         <StackPanel x:Name="ListMaps">
-            <StackPanel>
-                <Grid HorizontalAlignment="Left" VerticalAlignment="Stretch">
+			<StackPanel Orientation="Vertical">
 
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+				<StackPanel Orientation="Horizontal">
+					<TextBlock Text="Box hits : "
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding TextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"/>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+					<TextBlock Text="{Binding BoxHitsCount}"
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding TextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"/>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" HorizontalAlignment="Left" VerticalAlignment="Center" Text="Box hits : " 
-                               FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{Binding BoxHitsCount}"
-                               FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Grid.Row="0" Grid.Column="1" HorizontalAlignment="Left" VerticalAlignment="Center" Text="        "
-                               FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                               FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-                    <TextBlock Grid.Row="0" Grid.Column="2" HorizontalAlignment="Left" VerticalAlignment="Center" Text="{Binding GameConnectedString}"
+					<TextBlock Text="        "
+		                       FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBlock Text="{Binding GameConnectedString}"
                                Foreground="Orange"
                                FontSize="15"/>
-                </Grid>
-            </StackPanel>
+				</StackPanel>
+
+				<StackPanel Orientation="Horizontal">
+					<TextBlock Text=" Current box : "
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding SmallerTextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+							   Visibility="{Binding ShowCurrentBoxHits, Converter={StaticResource BoolToVis}}"/>
+
+					<TextBlock Text="{Binding CurrentBoxHitsCount}"
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding SmallerTextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+							   Visibility="{Binding ShowCurrentBoxHits, Converter={StaticResource BoolToVis}}"/>
+				</StackPanel>
+
+			</StackPanel>
             <StackPanel>
                 <ItemsControl ItemsSource="{Binding WeaponAverages, UpdateSourceTrigger=PropertyChanged}" VirtualizingPanel.IsVirtualizing="False">
                     <ItemsControl.ItemTemplate>
