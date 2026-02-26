@@ -21,11 +21,11 @@
 		<BooleanToVisibilityConverter x:Key="BoolToVis" />
 
 		<ContextMenu x:Key="MainMenu">
-			<MenuItem Header="Transparent background" Click="ToggleTransparentBackground" IsChecked="{Binding TransparentBackground}" IsCheckable="True"/>
 			<MenuItem Header="Setup finished" Click="ToggleSetupFinished" IsChecked="{Binding SetupFinished}" IsCheckable="True"/>
             <MenuItem Header="Auto display weapons" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
 			<MenuItem Header="Show current box hits" Click="ToggleShowCurrentBoxHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
 			<MenuItem Header="Show current trade hits" Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
+			<MenuItem Header="Transparent background" Click="ToggleTransparentBackground" IsChecked="{Binding TransparentBackground}" IsCheckable="True"/>
 			<MenuItem Header="Set font" Click="SetTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set average font" Click="SetAverageTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set weapons being counted/displayed" Click="ShowCounting" IsCheckable="False"/>

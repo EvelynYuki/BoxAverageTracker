@@ -182,8 +182,8 @@ namespace BoxAverageTracker
 
         public bool SetupFinished
         {
-            get => (bool)GetValue(SetupFinishedProperty);
-            set => SetValue(SetupFinishedProperty, value);
+            get => Dispatcher.Invoke(() => (bool)GetValue(SetupFinishedProperty));
+            set => Dispatcher.Invoke(() => SetValue(SetupFinishedProperty, value));
         }
 
         private Dictionary<string, List<int>> m_WeaponsGotten = new Dictionary<string, List<int>>();
