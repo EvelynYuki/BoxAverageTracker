@@ -22,7 +22,7 @@
 
 		<ContextMenu x:Key="MainMenu">
             <MenuItem Header="Setup finished?" Click="ToggleSetupFinished" IsChecked="{Binding SetupFinished}" IsCheckable="True"/>
-            <MenuItem Header="Auto display" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
+            <MenuItem Header="Auto display weapons" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
 			<MenuItem Header="Show current box hits" Click="ToggleShowCurrentBoxHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
 			<MenuItem Header="Show current trade hits" Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
 			<MenuItem Header="Set font..." Click="SetTextFont" IsCheckable="False"/>
