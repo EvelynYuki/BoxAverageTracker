@@ -27,7 +27,7 @@
 			<MenuItem Header="Set font..." Click="SetTextFont" IsCheckable="False"/>
             <MenuItem Header="Set average font..." Click="SetAverageTextFont" IsCheckable="False"/>
             <MenuItem Header="Auto display" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
-			<MenuItem Header="Show current hits" Click="ToggleShowCurrentHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
+			<MenuItem Header="Show current box hits" Click="ToggleShowCurrentBoxHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
 			<MenuItem Header="Show current trade hits" Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
 			<MenuItem Header="Load game" Click="LoadGame" IsCheckable="False"/>
             <MenuItem Header="Save game" Click="SaveGame" IsCheckable="False"/>

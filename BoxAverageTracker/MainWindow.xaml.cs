@@ -2065,7 +2065,7 @@ namespace BoxAverageTracker
             }
         }
 
-        private void ToggleShowCurrentHits(object sender, RoutedEventArgs e)
+        private void ToggleShowCurrentBoxHits(object sender, RoutedEventArgs e)
         {
             if (sender is MenuItem menuItem)
             {
@@ -2083,7 +2083,7 @@ namespace BoxAverageTracker
 
         private void AboutClick(object sender, RoutedEventArgs e)
         {
-            System.Windows.Forms.MessageBox.Show("Version 1.8", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            System.Windows.Forms.MessageBox.Show("Version 1.9", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
         }
 
         private void SetAverageTextFont(object sender, RoutedEventArgs e)
@@ -2120,44 +2120,61 @@ namespace BoxAverageTracker
             }
         }
 
+        string GetConfigValue(string[] configText, string key, string defaultValue)
+        {
+            var line = configText.FirstOrDefault(x => x.StartsWith(key + "="));
+
+            if (line == null)
+            {
+                return defaultValue;
+            }
+            
+            return line.Substring(key.Length + 1);
+        }
+
         private void LoadApplicationConfig()
         {
             string filePath = Path.Combine(Directory.GetCurrentDirectory(), "ApplicationConfig.txt");
-            if (File.Exists(filePath))
+            if (!File.Exists(filePath))
             {
-                string[] fileText = File.ReadAllLines(filePath);
-                string boxHitsFont = fileText.FirstOrDefault(x => x.StartsWith("BoxHitsFont=")).Substring("BoxHitsFont=".Length);
-                string boxHitsColor = fileText.FirstOrDefault(x => x.StartsWith("BoxHitsColor=")).Substring("BoxHitsColor=".Length);
-                string boxHitsSize = fileText.FirstOrDefault(x => x.StartsWith("BoxHitsSize=")).Substring("BoxHitsSize=".Length);
-                string boxHitsStyle = fileText.FirstOrDefault(x => x.StartsWith("BoxHitsStyle=")).Substring("BoxHitsStyle=".Length);
-                string boxHitsWeight = fileText.FirstOrDefault(x => x.StartsWith("BoxHitsWeight=")).Substring("BoxHitsWeight=".Length);
-                string averagesFont = fileText.FirstOrDefault(x => x.StartsWith("AveragesFont=")).Substring("AveragesFont=".Length);
-                string averagesColor = fileText.FirstOrDefault(x => x.StartsWith("AveragesColor=")).Substring("AveragesColor=".Length);
-                string averagesSize = fileText.FirstOrDefault(x => x.StartsWith("AveragesSize=")).Substring("AveragesSize=".Length);
-                string averagesStyle = fileText.FirstOrDefault(x => x.StartsWith("AveragesStyle=")).Substring("AveragesStyle=".Length);
-                string averagesWeight = fileText.FirstOrDefault(x => x.StartsWith("AveragesWeight=")).Substring("AveragesWeight=".Length);
-                string totalHeight = fileText.FirstOrDefault(x => x.StartsWith("TotalHeight=")).Substring("TotalHeight=".Length);
-                string totalWidth = fileText.FirstOrDefault(x => x.StartsWith("TotalWidth=")).Substring("TotalWidth=".Length);
-                string autoDisplay = fileText.FirstOrDefault(x => x.StartsWith("AutoDisplay=")).Substring("AutoDisplay=".Length);
-                string showCurrentHits = fileText.FirstOrDefault(x => x.StartsWith("ShowCurrentHits=")).Substring("ShowCurrentHits=".Length);
-                string showCurrentTradeHits = fileText.FirstOrDefault(x => x.StartsWith("ShowCurrentTradeHits=")).Substring("ShowCurrentTradeHits=".Length);
-
-                TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
-                TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
-                TextSize = float.Parse(boxHitsSize);
-                TextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(boxHitsStyle);
-                TextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(boxHitsWeight);
-                AverageTextFontFamily = new System.Windows.Media.FontFamily(averagesFont);
-                AverageTextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(averagesColor));
-                AverageTextSize = float.Parse(averagesSize);
-                AverageTextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(averagesStyle);
-                AverageTextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(averagesWeight);
-                TotalHeight = int.Parse(totalHeight);
-                TotalWidth = int.Parse(totalWidth);
-                AutoDisplay = bool.Parse(autoDisplay);
-                ShowCurrentBoxHits = bool.Parse(showCurrentHits);
-                ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
+                return;
             }
+
+            string[] fileText = File.ReadAllLines(filePath);
+
+            string boxHitsFont = GetConfigValue(fileText, "BoxHitsFont", "");
+            string boxHitsColor = GetConfigValue(fileText, "BoxHitsColor", "#FFFFFFFF");
+            string boxHitsSize = GetConfigValue(fileText, "BoxHitsSize", "30");
+            string boxHitsStyle = GetConfigValue(fileText, "BoxHitsStyle", "Normal");
+            string boxHitsWeight = GetConfigValue(fileText, "BoxHitsWeight", "Normal");
+            string averagesFont = GetConfigValue(fileText, "AveragesFont", "");
+            string averagesColor = GetConfigValue(fileText, "AveragesColor", "#FFFFFFFF");
+            string averagesSize = GetConfigValue(fileText, "AveragesSize", "12.5");
+            string averagesStyle = GetConfigValue(fileText, "AveragesStyle", "Normal");
+            string averagesWeight = GetConfigValue(fileText, "AveragesWeight", "Normal");
+            string totalHeight = GetConfigValue(fileText, "TotalHeight", "100");
+            string totalWidth = GetConfigValue(fileText, "TotalWidth", "275");
+            string autoDisplay = GetConfigValue(fileText, "AutoDisplay", "True");
+            string showCurrentBoxHits = GetConfigValue(fileText, "ShowCurrentBoxHits", "False");
+            string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "True");
+
+            TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
+            TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
+            TextSize = float.Parse(boxHitsSize);
+            TextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(boxHitsStyle);
+            TextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(boxHitsWeight);
+                
+            AverageTextFontFamily = new System.Windows.Media.FontFamily(averagesFont);
+            AverageTextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(averagesColor));
+            AverageTextSize = float.Parse(averagesSize);
+            AverageTextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(averagesStyle);
+            AverageTextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(averagesWeight);
+                
+            TotalHeight = int.Parse(totalHeight);
+            TotalWidth = int.Parse(totalWidth);
+            AutoDisplay = bool.Parse(autoDisplay);
+            ShowCurrentBoxHits = bool.Parse(showCurrentBoxHits);
+            ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
         }
 
         private void SaveApplicationConfig()
@@ -2217,7 +2234,7 @@ namespace BoxAverageTracker
             toWrite += AutoDisplay.ToString();
             toWrite += "\n";
 
-            toWrite += "ShowCurrentHits=";
+            toWrite += "ShowCurrentBoxHits=";
             toWrite += ShowCurrentBoxHits.ToString();
             toWrite += "\n";
 
