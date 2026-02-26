@@ -22,11 +22,13 @@
 
 		<ContextMenu x:Key="MainMenu">
             <MenuItem Header="Finish setup" Click="RightClick_EndSetup" IsCheckable="False"/>
-            <MenuItem Header="Counting..." Click="ShowCounting" IsCheckable="False"/>
-            <MenuItem Header="Set font..." Click="SetTextFont" IsCheckable="False"/>
+			<MenuItem Header="Counting..." Click="ShowCounting" IsCheckable="False"/>
+			<MenuItem Header="Trading..." Click="ShowTrading" IsCheckable="False"/>
+			<MenuItem Header="Set font..." Click="SetTextFont" IsCheckable="False"/>
             <MenuItem Header="Set average font..." Click="SetAverageTextFont" IsCheckable="False"/>
             <MenuItem Header="Auto display" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
 			<MenuItem Header="Show current hits" Click="ToggleShowCurrentHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
+			<MenuItem Header="Show current trade hits" Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
 			<MenuItem Header="Load game" Click="LoadGame" IsCheckable="False"/>
             <MenuItem Header="Save game" Click="SaveGame" IsCheckable="False"/>
             <MenuItem Header="Export stats" Click="RightClick_Export" IsCheckable="False"/>
@@ -81,6 +83,24 @@
 							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
 							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
 							   Visibility="{Binding ShowCurrentBoxHits, Converter={StaticResource BoolToVis}}"/>
+				</StackPanel>
+
+				<StackPanel Orientation="Horizontal">
+					<TextBlock Text=" Current trade : "
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding SmallerTextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+							   Visibility="{Binding ShowCurrentTradeHits, Converter={StaticResource BoolToVis}}"/>
+
+					<TextBlock Text="{Binding CurrentTradeHitsCount}"
+							   FontFamily="{Binding TextFontFamily}"
+							   FontSize="{Binding SmallerTextSize}"
+							   Foreground="{Binding TextForeground}"
+							   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+							   Visibility="{Binding ShowCurrentTradeHits, Converter={StaticResource BoolToVis}}"/>
 				</StackPanel>
 
 			</StackPanel>

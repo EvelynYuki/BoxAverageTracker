@@ -17,7 +17,9 @@ namespace BoxAverageTracker
     {
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
-        public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(true, SaveApplicationConfig));
+        public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
+        public static DependencyProperty CurrentTradeHitsCountProperty = DependencyProperty.Register("CurrentTradeHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty ShowCurrentTradeHitsProperty = DependencyProperty.Register("ShowCurrentTradeHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(true, SaveApplicationConfig));
 
         public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
         public static DependencyProperty SelectedMapProperty = DependencyProperty.Register("SelectedMap", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
@@ -39,6 +41,7 @@ namespace BoxAverageTracker
         public static DependencyProperty AverageTextFontStyleProperty = DependencyProperty.Register("AverageTextFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
 
         private CountWeapons countWeaponsWindow = null;
+        private TradeWeapons tradeWeaponsWindow = null;
 
         public int BoxHitsCount
         {
@@ -52,10 +55,22 @@ namespace BoxAverageTracker
             set => SetValue(CurrentBoxHitsCountProperty, value);
         }
 
+        public int CurrentTradeHitsCount
+        {
+            get => (int)GetValue(CurrentTradeHitsCountProperty);
+            set => SetValue(CurrentTradeHitsCountProperty, value);
+        }
+
         public bool ShowCurrentBoxHits
         {
             get => Dispatcher.Invoke(() => (bool)GetValue(ShowCurrentBoxHitsProperty));
             set => Dispatcher.Invoke(() => SetValue(ShowCurrentBoxHitsProperty, value));
+        }
+
+        public bool ShowCurrentTradeHits
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ShowCurrentTradeHitsProperty));
+            set => Dispatcher.Invoke(() => SetValue(ShowCurrentTradeHitsProperty, value));
         }
 
         public ObservableCollection<KeyValuePair<string, float>> WeaponAverages
@@ -163,6 +178,7 @@ namespace BoxAverageTracker
         private Dictionary<string, int> m_WeaponsBoxHits = new Dictionary<string, int>();
         private List<string> m_WeaponsToDisplay = new List<string>();
         private List<string> m_WeaponsToNotCount = new List<string>();
+        private List<string> m_WeaponsBeingTraded = new List<string>();
 
         private List<int> m_WhiteInventory = new List<int>();
         private List<int> m_BlueInventory = new List<int>();
@@ -417,6 +433,7 @@ namespace BoxAverageTracker
                                             if (m_SetupDone)
                                             {
                                                 AddBoxHitForEachWeapon(whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
+                                                SetCurrentTradeHits(GetCurrentTradeHits() + 1);
                                             }
                                         }
                                         mustUpdate = true;
@@ -558,7 +575,9 @@ namespace BoxAverageTracker
         {
             SetBoxHits(0);
             SetCurrentBoxHits(0);
+            SetCurrentTradeHits(0);
             m_SetupDone = false;
+
             var tmpWeaponsGotten = new Dictionary<string, List<int>>(m_WeaponsGotten);
             foreach (var x in m_WeaponsGotten)
             {
@@ -591,7 +610,11 @@ namespace BoxAverageTracker
                         m_WeaponsToDisplay = new List<string>();
                         SetSelectedMap("Nacht Der Untoten");
                         if (AutoDisplay)
+                        {
                             m_WeaponsToDisplay.Add("Thundergun");
+                        }
+
+                        m_WeaponsBeingTraded.Add("Thundergun");
                     }
                     break;
                 case 5:
@@ -604,7 +627,11 @@ namespace BoxAverageTracker
                         m_WeaponsToDisplay = new List<string>();
                         SetSelectedMap("Kino der Toten");
                         if (AutoDisplay)
+                        {
                             m_WeaponsToDisplay.Add("Thundergun");
+                        }
+
+                        m_WeaponsBeingTraded.Add("Thundergun");
                     }
                     break;
                 case 50:
@@ -618,6 +645,10 @@ namespace BoxAverageTracker
                             m_WeaponsToDisplay.Add("Winter's howl");
                             m_WeaponsToDisplay.Add("M72 LAW");
                         }
+
+                        m_WeaponsBeingTraded.Add("Ray Gun");
+                        m_WeaponsBeingTraded.Add("Winter's howl");
+                        m_WeaponsBeingTraded.Add("M72 LAW");
                     }
                     break;
                 case 77:
@@ -631,6 +662,10 @@ namespace BoxAverageTracker
                             m_WeaponsToDisplay.Add("Winter's howl");
                             m_WeaponsToDisplay.Add("M72 LAW");
                         }
+
+                        m_WeaponsBeingTraded.Add("Ray Gun");
+                        m_WeaponsBeingTraded.Add("Winter's howl");
+                        m_WeaponsBeingTraded.Add("M72 LAW");
                     }
                     break;
                 case 85:
@@ -646,6 +681,11 @@ namespace BoxAverageTracker
                             m_WeaponsToDisplay.Add("M72 LAW");
                             m_WeaponsToDisplay.Add("Crossbow");
                         }
+
+                        m_WeaponsBeingTraded.Add("VR-11");
+                        m_WeaponsBeingTraded.Add("Scavenger");
+                        m_WeaponsBeingTraded.Add("Ray Gun");
+                        m_WeaponsBeingTraded.Add("M72 LAW");
                     }
                     break;
                 case 90:
@@ -656,6 +696,8 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsToDisplay.Add("Wunderwaffe DG-2");
                         }
+
+                        m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
                     }
                     break;
                 case 99:
@@ -667,6 +709,8 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsToDisplay.Add("Wunderwaffe DG-2");
                         }
+
+                        m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
                     }
                     break;
                 case 129:
@@ -678,6 +722,8 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsToDisplay.Add("31-79 Jgb 215");
                         }
+
+                        m_WeaponsBeingTraded.Add("31-79 Jgb 215");
                     }
                     break;
                 case 163:
@@ -691,6 +737,9 @@ namespace BoxAverageTracker
                             m_WeaponsToDisplay.Add("Gersh");
                             m_WeaponsToDisplay.Add("QED");
                         }
+
+                        m_WeaponsBeingTraded.Add("Gersh");
+                        m_WeaponsBeingTraded.Add("QED");
                     }
                     break;
                 case 189:
@@ -703,6 +752,8 @@ namespace BoxAverageTracker
                             m_WeaponsToDisplay.Add("Thundergun");
                             m_WeaponsToDisplay.Add("Gersh");
                         }
+
+                        m_WeaponsBeingTraded.Add("Thundergun");
                     }
                     break;
                 default:
@@ -1355,6 +1406,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1395,6 +1451,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1433,6 +1494,11 @@ namespace BoxAverageTracker
                         if (!m_WeaponsToNotCount.Any(x => x == gottenWeapon))
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
+                        }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
                         }
                     }
                 }
@@ -1473,6 +1539,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1512,6 +1583,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1550,6 +1626,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1561,6 +1642,11 @@ namespace BoxAverageTracker
                     if (!m_WeaponsToNotCount.Any(x => x == gottenWeapon))
                     {
                         m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
+                    }
+
+                    if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                    {
+                        SetCurrentTradeHits(0);
                     }
                 }
             }
@@ -1600,6 +1686,11 @@ namespace BoxAverageTracker
                         {
                             m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                         }
+
+                        if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                        {
+                            SetCurrentTradeHits(0);
+                        }
                     }
                 }
             }
@@ -1612,6 +1703,11 @@ namespace BoxAverageTracker
                     {
                         m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                     }
+
+                    if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                    {
+                        SetCurrentTradeHits(0);
+                    }
                 }
             }
             if (SelectedMap == "Verruckt")
@@ -1622,6 +1718,11 @@ namespace BoxAverageTracker
                     if (!m_WeaponsToNotCount.Any(x => x == gottenWeapon))
                     {
                         m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
+                    }
+
+                    if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                    {
+                        SetCurrentTradeHits(0);
                     }
                 }
             }
@@ -1686,12 +1787,20 @@ namespace BoxAverageTracker
         {
             return Application.Current.Dispatcher.Invoke(() => CurrentBoxHitsCount);
         }
+        private int GetCurrentTradeHits()
+        {
+            return Application.Current.Dispatcher.Invoke(() => CurrentTradeHitsCount);
+        }
 
         private void SetCurrentBoxHits(int value)
         {
             Application.Current.Dispatcher.Invoke(() => (CurrentBoxHitsCount = value));
         }
 
+        private void SetCurrentTradeHits(int value)
+        {
+            Application.Current.Dispatcher.Invoke(() => (CurrentTradeHitsCount = value));
+        }
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
             if (e.ChangedButton == MouseButton.Left)
@@ -1964,6 +2073,14 @@ namespace BoxAverageTracker
             }
         }
 
+        private void ToggleShowCurrentTradeHits(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem)
+            {
+                ShowCurrentTradeHits = menuItem.IsChecked;
+            }
+        }
+
         private void AboutClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.MessageBox.Show("Version 1.8", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
@@ -2023,6 +2140,7 @@ namespace BoxAverageTracker
                 string totalWidth = fileText.FirstOrDefault(x => x.StartsWith("TotalWidth=")).Substring("TotalWidth=".Length);
                 string autoDisplay = fileText.FirstOrDefault(x => x.StartsWith("AutoDisplay=")).Substring("AutoDisplay=".Length);
                 string showCurrentHits = fileText.FirstOrDefault(x => x.StartsWith("ShowCurrentHits=")).Substring("ShowCurrentHits=".Length);
+                string showCurrentTradeHits = fileText.FirstOrDefault(x => x.StartsWith("ShowCurrentTradeHits=")).Substring("ShowCurrentTradeHits=".Length);
 
                 TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
                 TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
@@ -2038,6 +2156,7 @@ namespace BoxAverageTracker
                 TotalWidth = int.Parse(totalWidth);
                 AutoDisplay = bool.Parse(autoDisplay);
                 ShowCurrentBoxHits = bool.Parse(showCurrentHits);
+                ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
             }
         }
 
@@ -2102,6 +2221,10 @@ namespace BoxAverageTracker
             toWrite += ShowCurrentBoxHits.ToString();
             toWrite += "\n";
 
+            toWrite += "ShowCurrentTradeHits=";
+            toWrite += ShowCurrentTradeHits.ToString();
+            toWrite += "\n";
+
             File.WriteAllText(createdFilepath, toWrite);
         }
 
@@ -2151,6 +2274,7 @@ namespace BoxAverageTracker
                 {
                     weapons.Add("Teddy bear");
                 }
+
                 countWeaponsWindow = new CountWeapons(weapons, m_WeaponsToNotCount, m_WeaponsToDisplay);
                 countWeaponsWindow.ShowDialog();
                 m_WeaponsToNotCount = countWeaponsWindow.WeaponsToNotCount.ToList();
@@ -2165,6 +2289,56 @@ namespace BoxAverageTracker
 
                 WeaponAverages = weaponAverages;
                 countWeaponsWindow = null;
+            }
+        }
+
+        private void ShowTrading(object sender, RoutedEventArgs e)
+        {
+            if (countWeaponsWindow == null)
+            {
+                Dictionary<int, string> mapWeapons = new Dictionary<int, string>();
+                switch (SelectedMap)
+                {
+                    case "Ascension":
+                        mapWeapons = BlackOpsLibrary.AscensionWeapons;
+                        break;
+                    case "Call of the Dead":
+                        mapWeapons = BlackOpsLibrary.CallOfTheDeadWeapons;
+                        break;
+                    case "Der Riese":
+                        mapWeapons = BlackOpsLibrary.DerRieseWeapons;
+                        break;
+                    case "Five":
+                        mapWeapons = BlackOpsLibrary.FiveWeapons;
+                        break;
+                    case "Kino der Toten":
+                        mapWeapons = BlackOpsLibrary.KinoDerTotenWeapons;
+                        break;
+                    case "Moon":
+                        mapWeapons = BlackOpsLibrary.MoonWeapons;
+                        break;
+                    case "Nacht Der Untoten":
+                        mapWeapons = BlackOpsLibrary.NachtDerUntotenWeapons;
+                        break;
+                    case "Shangri-la":
+                        mapWeapons = BlackOpsLibrary.ShangriLaWeapons;
+                        break;
+                    case "Shi No Numa":
+                        mapWeapons = BlackOpsLibrary.ShiNoNumaWeapons;
+                        break;
+                    case "Verruckt":
+                        mapWeapons = BlackOpsLibrary.VerrucktWeapons;
+                        break;
+                    default:
+                        break;
+                }
+
+                List<string> weapons = mapWeapons.Values.ToList();
+                tradeWeaponsWindow = new TradeWeapons(weapons, m_WeaponsBeingTraded);
+                tradeWeaponsWindow.ShowDialog();
+
+                m_WeaponsBeingTraded = tradeWeaponsWindow.WeaponsBeingTraded.ToList();
+                tradeWeaponsWindow = null;
             }
         }
     }

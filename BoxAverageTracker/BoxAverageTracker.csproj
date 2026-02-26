@@ -107,6 +107,10 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="TradeWeapons.xaml">
+      <SubType>Designer</SubType>
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -119,6 +123,9 @@
     <Compile Include="CommandHandler.cs" />
     <Compile Include="CountWeapons.xaml.cs">
       <DependentUpon>CountWeapons.xaml</DependentUpon>
+    </Compile>
+        <Compile Include="TradeWeapons.xaml.cs">
+      <DependentUpon>TradeWeapons.xaml</DependentUpon>
     </Compile>
     <Compile Include="MainWindow.xaml.cs">
       <DependentUpon>MainWindow.xaml</DependentUpon>
