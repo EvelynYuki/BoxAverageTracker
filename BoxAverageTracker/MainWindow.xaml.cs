@@ -364,9 +364,14 @@ namespace BoxAverageTracker
                                             if (m_SetupDone)
                                             {
                                                 AddBoxHitForEachWeapon(whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
-                                                SetCurrentTradeHits(GetCurrentTradeHits() + 1);
+
+                                                if (!PlayersHaveAllTradingWeapons())
+                                                {
+                                                    SetCurrentTradeHits(GetCurrentTradeHits() + 1);
+                                                }
                                             }
                                         }
+
                                         mustUpdate = true;
                                     }
 
@@ -976,6 +981,7 @@ namespace BoxAverageTracker
             toWrite.WriteLine("Total hits : " + BoxHitsCount);
             toWrite.WriteLine("Current hits : " + CurrentBoxHitsCount);
             toWrite.WriteLine("Current trade hits : " + CurrentTradeHitsCount);
+
             foreach (var weapon in m_WeaponsGotten)
             {
                 if (weapon.Value.Count > 0)
@@ -1270,6 +1276,33 @@ namespace BoxAverageTracker
             }
         }
 
+        private bool PlayersHaveAllTradingWeapons()
+        {
+            if (m_WeaponsBeingTraded == null || m_WeaponsBeingTraded.Count == 0) return true;
+
+            var dict = GetWeaponsDictionary();
+            if (dict == null) return false;
+
+            foreach (var weaponName in m_WeaponsBeingTraded)
+            {
+                var idsForWeapon = dict.Where(kv => string.Equals(kv.Value, weaponName, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList();
+                if (!idsForWeapon.Any())
+                {
+                    return false;
+                }
+
+                bool present = idsForWeapon.Any(id =>
+                    m_WhiteInventory.Contains(id) ||
+                    m_BlueInventory.Contains(id) ||
+                    m_YellowInventory.Contains(id) ||
+                    m_GreenInventory.Contains(id));
+
+                if (!present) return false;
+            }
+
+            return true;
+        }
+
         private HashSet<int> GetPapSetForSelectedMap()
         {
             switch (SelectedMap)
@@ -1296,12 +1329,14 @@ namespace BoxAverageTracker
         private void RefreshWeaponAverages()
         {
             var weaponAverages = new ObservableCollection<KeyValuePair<string, float>>();
+
             foreach (var wtd in m_WeaponsToDisplay)
             {
                 float divider = m_WeaponsGotten.ContainsKey(wtd) && m_WeaponsGotten[wtd].Count > 0 ? m_WeaponsGotten[wtd].Count : 1;
                 float avg = m_WeaponsBoxHits.ContainsKey(wtd) ? ((float)m_WeaponsBoxHits[wtd]) / divider : 0f;
                 weaponAverages.Add(new KeyValuePair<string, float>(wtd, avg));
             }
+
             WeaponAverages = weaponAverages;
         }
     }
