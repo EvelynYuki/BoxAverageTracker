@@ -39,7 +39,8 @@ namespace BoxAverageTracker
         public static DependencyProperty AverageTextSizeProperty = DependencyProperty.Register("AverageTextSize", typeof(float), typeof(MainWindow), new PropertyMetadata(12.5f, SaveApplicationConfig));
         public static DependencyProperty AverageTextFontWeightProperty = DependencyProperty.Register("AverageTextFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
         public static DependencyProperty AverageTextFontStyleProperty = DependencyProperty.Register("AverageTextFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
-        
+
+        public static DependencyProperty TransparentBackgroundProperty = DependencyProperty.Register("TransparentBackground", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
         public static DependencyProperty SetupFinishedProperty = DependencyProperty.Register("SetupFinished", typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
 
         private CountWeapons countWeaponsWindow = null;
@@ -153,6 +154,12 @@ namespace BoxAverageTracker
         {
             get => (FontStyle)GetValue(AverageTextFontStyleProperty);
             set => SetValue(AverageTextFontStyleProperty, value);
+        }
+
+        public bool TransparentBackground
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(TransparentBackgroundProperty));
+            set => Dispatcher.Invoke(() => SetValue(TransparentBackgroundProperty, value));
         }
 
         public int TotalHeight
@@ -1129,6 +1136,11 @@ namespace BoxAverageTracker
             if (sender is MenuItem menuItem) ShowCurrentTradeHits = menuItem.IsChecked;
         }
 
+        private void ToggleTransparentBackground(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) TransparentBackground = menuItem.IsChecked;
+        }
+
         private void AboutClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.MessageBox.Show("Version 1.9", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
@@ -1190,6 +1202,7 @@ namespace BoxAverageTracker
             string autoDisplay = GetConfigValue(fileText, "AutoDisplay", "True");
             string showCurrentBoxHits = GetConfigValue(fileText, "ShowCurrentBoxHits", "False");
             string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "True");
+            string transparentBackground = GetConfigValue(fileText, "TransparentBackground", "False");
 
             TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
             TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
@@ -1208,6 +1221,7 @@ namespace BoxAverageTracker
             AutoDisplay = bool.Parse(autoDisplay);
             ShowCurrentBoxHits = bool.Parse(showCurrentBoxHits);
             ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
+            TransparentBackground = bool.Parse(transparentBackground);
         }
 
         private void SaveApplicationConfig()
@@ -1232,6 +1246,7 @@ namespace BoxAverageTracker
             toWrite.WriteLine("AutoDisplay=" + AutoDisplay);
             toWrite.WriteLine("ShowCurrentBoxHits=" + ShowCurrentBoxHits);
             toWrite.WriteLine("ShowCurrentTradeHits=" + ShowCurrentTradeHits);
+            toWrite.WriteLine("TransparentBackground=" + TransparentBackground);
 
             File.WriteAllText(createdFilepath, toWrite.ToString());
         }
