@@ -39,6 +39,8 @@ namespace BoxAverageTracker
         public static DependencyProperty AverageTextSizeProperty = DependencyProperty.Register("AverageTextSize", typeof(float), typeof(MainWindow), new PropertyMetadata(12.5f, SaveApplicationConfig));
         public static DependencyProperty AverageTextFontWeightProperty = DependencyProperty.Register("AverageTextFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
         public static DependencyProperty AverageTextFontStyleProperty = DependencyProperty.Register("AverageTextFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+        
+        public static DependencyProperty SetupFinishedProperty = DependencyProperty.Register("SetupFinished", typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
 
         private CountWeapons countWeaponsWindow = null;
         private TradeWeapons tradeWeaponsWindow = null;
@@ -171,6 +173,12 @@ namespace BoxAverageTracker
             set => Dispatcher.Invoke(() => SetValue(GameConnectedStringProperty, value));
         }
 
+        public bool SetupFinished
+        {
+            get => (bool)GetValue(SetupFinishedProperty);
+            set => SetValue(SetupFinishedProperty, value);
+        }
+
         private Dictionary<string, List<int>> m_WeaponsGotten = new Dictionary<string, List<int>>();
         private Dictionary<string, int> m_WeaponsBoxHits = new Dictionary<string, int>();
         private List<string> m_WeaponsToDisplay = new List<string>();
@@ -191,8 +199,6 @@ namespace BoxAverageTracker
         private List<int> m_BlueTmpInventory = new List<int>();
         private List<int> m_YellowTmpInventory = new List<int>();
         private List<int> m_GreenTmpInventory = new List<int>();
-
-        private bool m_SetupDone = false;
 
         private static readonly HashSet<string> s_SpecialWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
@@ -230,7 +236,7 @@ namespace BoxAverageTracker
 
         private void MainWindow_Closed(object sender, EventArgs e)
         {
-            if (BoxHitsCount > 0 && m_SetupDone)
+            if (BoxHitsCount > 0 && SetupFinished)
             {
                 System.Windows.Forms.DialogResult dialogResult = System.Windows.Forms.MessageBox.Show(
                     "You're closing the box hits tracker but it has registered box hits.\nDo you want to save the stats and the game before closing it ?",
@@ -361,7 +367,7 @@ namespace BoxAverageTracker
                                             m_YellowTmpInventory = new List<int>(m_YellowInventory);
                                             m_GreenTmpInventory = new List<int>(m_GreenInventory);
 
-                                            if (m_SetupDone)
+                                            if (SetupFinished)
                                             {
                                                 AddBoxHitForEachWeapon(whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
 
@@ -379,7 +385,7 @@ namespace BoxAverageTracker
                                          HasGottenTeddyBear(bluePreviousPoints, bluePointsCount, bluePreviousKills, blueKillsCount, bluePreviousRevives, blueRevivesCount) ||
                                          HasGottenTeddyBear(yellowPreviousPoints, yellowPointsCount, yellowPreviousKills, yellowKillsCount, yellowPreviousRevives, yellowRevivesCount) ||
                                          HasGottenTeddyBear(greenPreviousPoints, greenPointsCount, greenPreviousKills, greenKillsCount, greenPreviousRevives, greenRevivesCount)) &&
-                                        m_SetupDone)
+                                        SetupFinished)
                                     {
                                         if (!m_WeaponsToNotCount.Any(x => x == "Teddy bear"))
                                         {
@@ -391,7 +397,7 @@ namespace BoxAverageTracker
 
                                     if (inventoryHasChanged)
                                     {
-                                        if (m_SetupDone)
+                                        if (SetupFinished)
                                         {
                                             UpdateChangedWeapon();
                                             mustUpdate = true;
@@ -402,7 +408,7 @@ namespace BoxAverageTracker
                                     if (isBoxRandomizing && timeSinceLastRandom >= 70)
                                     {
                                         isBoxRandomizing = false;
-                                        if (m_SetupDone)
+                                        if (SetupFinished)
                                         {
                                             foreach (var diff in m_WhiteTmpInventory.Where(p => !m_WhiteInventory.Contains(p)))
                                             {
@@ -489,7 +495,7 @@ namespace BoxAverageTracker
             SetBoxHits(0);
             SetCurrentBoxHits(0);
             SetCurrentTradeHits(0);
-            m_SetupDone = false;
+            SetupFinished = false;
 
             var newGotten = m_WeaponsGotten.ToDictionary(kv => kv.Key, kv => new List<int>());
             m_WeaponsGotten = newGotten;
@@ -947,6 +953,7 @@ namespace BoxAverageTracker
         {
             if (e.ChangedButton == MouseButton.Left) DragMove();
         }
+
         private void RightClick_Ascension(object sender, RoutedEventArgs e) => SetSelectedMap("Ascension");
         private void RightClick_CallOfTheDead(object sender, RoutedEventArgs e) => SetSelectedMap("Call of the Dead");
         private void RightClick_DerRiese(object sender, RoutedEventArgs e) => SetSelectedMap("Der Riese");
@@ -957,6 +964,8 @@ namespace BoxAverageTracker
         private void RightClick_ShangriLa(object sender, RoutedEventArgs e) => SetSelectedMap("Shangri-la");
         private void RightClick_ShiNoNuma(object sender, RoutedEventArgs e) => SetSelectedMap("Shi No Numa");
         private void RightClick_Verruckt(object sender, RoutedEventArgs e) => SetSelectedMap("Verruckt");
+        private void RightClick_Export(object sender, RoutedEventArgs e) => ExportGame();
+        private void RightClick_Exit(object sender, RoutedEventArgs e) => BoxAverageTrackerWindow.Close();
 
         private void SetSelectedMap(string map)
         {
@@ -965,10 +974,6 @@ namespace BoxAverageTracker
                 if (SelectedMap != map) SelectedMap = map;
             });
         }
-
-        private void RightClick_EndSetup(object sender, RoutedEventArgs e) => m_SetupDone = true;
-        private void RightClick_Export(object sender, RoutedEventArgs e) => ExportGame();
-        private void RightClick_Exit(object sender, RoutedEventArgs e) => BoxAverageTrackerWindow.Close();
 
         private void ExportGame()
         {
@@ -1033,7 +1038,7 @@ namespace BoxAverageTracker
             SetBoxHits(int.Parse(totalHits));
             m_WeaponsBoxHits = weaponsHits;
             m_WeaponsGotten = weaponsGotten;
-            m_SetupDone = bool.Parse(setup);
+            SetupFinished = bool.Parse(setup);
 
             RefreshWeaponAverages();
         }
@@ -1049,7 +1054,7 @@ namespace BoxAverageTracker
             var toWrite = new StringWriter();
             toWrite.WriteLine("Map=" + SelectedMap);
             toWrite.WriteLine();
-            toWrite.WriteLine("Setup=" + m_SetupDone);
+            toWrite.WriteLine("Setup=" + SetupFinished);
             toWrite.WriteLine();
             toWrite.WriteLine("Total hits=" + BoxHitsCount);
             toWrite.WriteLine();
@@ -1102,6 +1107,11 @@ namespace BoxAverageTracker
                 TextFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
                 TextFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
             }
+        }
+
+        private void ToggleSetupFinished(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) SetupFinished = menuItem.IsChecked;
         }
 
         private void AutoDisplayClick(object sender, RoutedEventArgs e)
