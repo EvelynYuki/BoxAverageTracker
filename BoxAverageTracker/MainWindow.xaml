@@ -7,9 +7,9 @@
         mc:Ignorable="d"
         x:Name="BoxAverageTrackerWindow"
         Title="Box Average Tracker" Height="{Binding Path=TotalHeight, Mode=TwoWay}" Width="{Binding Path=TotalWidth, Mode=TwoWay}"
-        Topmost="True" MouseDown="Window_MouseDown"
+        Topmost="True" MouseDown="Window_MouseDown" Background="Black"
         WindowStyle="None"
-        AllowsTransparency="True"
+        AllowsTransparency="False"
         ResizeMode="CanResize"
         UseLayoutRounding="True">
 
@@ -25,7 +25,6 @@
             <MenuItem Header="Auto display weapons" Click="AutoDisplayClick" IsChecked="{Binding AutoDisplay}" IsCheckable="True"/>
 			<MenuItem Header="Show current box hits" Click="ToggleShowCurrentBoxHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
 			<MenuItem Header="Show current trade hits" Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
-			<MenuItem Header="Transparent background" Click="ToggleTransparentBackground" IsChecked="{Binding TransparentBackground}" IsCheckable="True"/>
 			<MenuItem Header="Set font" Click="SetTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set average font" Click="SetAverageTextFont" IsCheckable="False"/>
 			<MenuItem Header="Set weapons being counted/displayed" Click="ShowCounting" IsCheckable="False"/>
@@ -37,17 +36,6 @@
             <MenuItem Header="Exit" Click="RightClick_Exit" IsCheckable="False"/>
         </ContextMenu>
     </Window.Resources>
-
-    <Window.Style>
-        <Style TargetType="Window">
-            <Setter Property="Background" Value="Black" />
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding TransparentBackground, RelativeSource={RelativeSource Self}}" Value="True">
-                    <Setter Property="Background" Value="Transparent" />
-                </DataTrigger>
-            </Style.Triggers>
-        </Style>
-    </Window.Style>
 
     <Viewbox Margin="5">
         <StackPanel x:Name="ListMaps">
