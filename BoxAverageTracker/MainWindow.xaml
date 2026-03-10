@@ -56,6 +56,16 @@
 								   Foreground="{Binding TextForeground}"
 								   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
 								   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"/>
+						
+					<TextBlock Text="        "
+		                       FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+		                       FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+					<TextBlock Text="{Binding GameConnectedString}"
+                               Foreground="Orange"
+                               FontSize="15"/>
 					</StackPanel>
 
 					<StackPanel Orientation="Horizontal">
@@ -68,6 +78,14 @@
 								   Visibility="{Binding ShowCurrentBoxHits, Converter={StaticResource BoolToVis}}"/>
 
 						<TextBlock Text="{Binding CurrentBoxHitsCount}"
+								   FontFamily="{Binding TextFontFamily}"
+								   FontSize="{Binding TextSize}"
+								   Foreground="{Binding TextForeground}"
+								   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+								   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+								   Visibility="{Binding ShowCurrentBoxHits, Converter={StaticResource BoolToVis}}"/>
+						
+						<TextBlock Text="{Binding LastBoxHitsCount, StringFormat=' ({0})'}"
 								   FontFamily="{Binding TextFontFamily}"
 								   FontSize="{Binding TextSize}"
 								   Foreground="{Binding TextForeground}"
@@ -92,19 +110,15 @@
 								   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
 								   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
 								   Visibility="{Binding ShowCurrentTradeHits, Converter={StaticResource BoolToVis}}"/>
+						
+						<TextBlock Text="{Binding LastTradeHitsCount, StringFormat=' ({0})'}"
+								   FontFamily="{Binding TextFontFamily}"
+								   FontSize="{Binding TextSize}"
+								   Foreground="{Binding TextForeground}"
+								   FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow}"
+								   FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow}"
+								   Visibility="{Binding ShowCurrentTradeHits, Converter={StaticResource BoolToVis}}"/>
 					</StackPanel>
-				</StackPanel>
-
-				<StackPanel Orientation="Horizontal">
-					<TextBlock Text="        "
-		                       FontFamily="{Binding TextFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-		                       FontSize="{Binding TextSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-		                       Foreground="{Binding TextForeground, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-		                       FontWeight="{Binding TextFontWeight, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-		                       FontStyle="{Binding TextFontStyle, ElementName=BoxAverageTrackerWindow, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
-					<TextBlock Text="{Binding GameConnectedString}"
-                               Foreground="Orange"
-                               FontSize="15"/>
 				</StackPanel>
 
 			</StackPanel>

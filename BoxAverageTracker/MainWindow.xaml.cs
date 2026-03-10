@@ -17,8 +17,10 @@ namespace BoxAverageTracker
     {
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty LastBoxHitsCountProperty = DependencyProperty.Register("LastBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
         public static DependencyProperty CurrentTradeHitsCountProperty = DependencyProperty.Register("CurrentTradeHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty LastTradeHitsCountProperty = DependencyProperty.Register("LastTradeHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowCurrentTradeHitsProperty = DependencyProperty.Register("ShowCurrentTradeHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(true, SaveApplicationConfig));
 
         public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
@@ -57,10 +59,22 @@ namespace BoxAverageTracker
             set => SetValue(CurrentBoxHitsCountProperty, value);
         }
 
+        public int LastBoxHitsCount
+        {
+            get => (int)GetValue(LastBoxHitsCountProperty);
+            set => SetValue(LastBoxHitsCountProperty, value);
+        }
+
         public int CurrentTradeHitsCount
         {
             get => (int)GetValue(CurrentTradeHitsCountProperty);
             set => SetValue(CurrentTradeHitsCountProperty, value);
+        }
+
+        public int LastTradeHitsCount
+        {
+            get => (int)GetValue(LastTradeHitsCountProperty);
+            set => SetValue(LastTradeHitsCountProperty, value);
         }
 
         public bool ShowCurrentBoxHits
@@ -379,17 +393,23 @@ namespace BoxAverageTracker
                                         mustUpdate = true;
                                     }
 
-                                    if ((HasGottenTeddyBear(whitePreviousPoints, whitePointsCount, whitePreviousKills, whiteKillsCount, whitePreviousRevives, whiteRevivesCount) ||
-                                         HasGottenTeddyBear(bluePreviousPoints, bluePointsCount, bluePreviousKills, blueKillsCount, bluePreviousRevives, blueRevivesCount) ||
-                                         HasGottenTeddyBear(yellowPreviousPoints, yellowPointsCount, yellowPreviousKills, yellowKillsCount, yellowPreviousRevives, yellowRevivesCount) ||
-                                         HasGottenTeddyBear(greenPreviousPoints, greenPointsCount, greenPreviousKills, greenKillsCount, greenPreviousRevives, greenRevivesCount)) &&
-                                        SetupFinished)
+                                    bool whiteGotTeddy = HasGottenTeddyBear(whitePreviousPoints, whitePointsCount, whitePreviousKills, whiteKillsCount, whitePreviousRevives, whiteRevivesCount);
+                                    bool blueGotTeddy = HasGottenTeddyBear(bluePreviousPoints, bluePointsCount, bluePreviousKills, blueKillsCount, bluePreviousRevives, blueRevivesCount);
+                                    bool yellowGotTeddy = HasGottenTeddyBear(yellowPreviousPoints, yellowPointsCount, yellowPreviousKills, yellowKillsCount, yellowPreviousRevives, yellowRevivesCount);
+                                    bool greenGotTeddy = HasGottenTeddyBear(greenPreviousPoints, greenPointsCount, greenPreviousKills, greenKillsCount, greenPreviousRevives, greenRevivesCount);
+
+                                    if (whiteGotTeddy || blueGotTeddy || yellowGotTeddy || greenGotTeddy)
                                     {
                                         if (!m_WeaponsToNotCount.Any(x => x == "Teddy bear"))
                                         {
-                                            m_WeaponsGotten["Teddy bear"].Add(GetBoxHits());
+                                            if (SetupFinished)
+                                            {
+                                                m_WeaponsGotten["Teddy bear"].Add(GetBoxHits());
+                                                mustUpdate = true;
+                                            }
+
+                                            SetLastBoxHits(GetCurrentBoxHits());
                                             SetCurrentBoxHits(0);
-                                            mustUpdate = true;
                                         }
                                     }
 
@@ -493,6 +513,8 @@ namespace BoxAverageTracker
             SetBoxHits(0);
             SetCurrentBoxHits(0);
             SetCurrentTradeHits(0);
+            SetLastTradeHits(0);
+            SetLastBoxHits(0);
             SetupFinished = false;
 
             var newGotten = m_WeaponsGotten.ToDictionary(kv => kv.Key, kv => new List<int>());
@@ -839,6 +861,7 @@ namespace BoxAverageTracker
 
                     if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
                     {
+                        SetLastTradeHits(GetCurrentTradeHits());
                         SetCurrentTradeHits(0);
                     }
                 }
@@ -945,7 +968,10 @@ namespace BoxAverageTracker
         private int GetCurrentTradeHits() => Application.Current.Dispatcher.Invoke(() => CurrentTradeHitsCount);
 
         private void SetCurrentBoxHits(int value) => Application.Current.Dispatcher.Invoke(() => (CurrentBoxHitsCount = value));
+        private void SetLastBoxHits(int value) => Application.Current.Dispatcher.Invoke(() => (LastBoxHitsCount = value));
+
         private void SetCurrentTradeHits(int value) => Application.Current.Dispatcher.Invoke(() => (CurrentTradeHitsCount = value));
+        private void SetLastTradeHits(int value) => Application.Current.Dispatcher.Invoke(() => (LastTradeHitsCount = value));
 
         private void Window_MouseDown(object sender, MouseButtonEventArgs e)
         {
@@ -1129,7 +1155,7 @@ namespace BoxAverageTracker
 
         private void AboutClick(object sender, RoutedEventArgs e)
         {
-            System.Windows.Forms.MessageBox.Show("Version 1.9", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            System.Windows.Forms.MessageBox.Show("Version 2.0", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
         }
 
         private void SetAverageTextFont(object sender, RoutedEventArgs e)
