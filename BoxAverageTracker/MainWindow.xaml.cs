@@ -117,8 +117,6 @@ namespace BoxAverageTracker
             set => SetValue(TextSizeProperty, value);
         }
 
-        public float SmallerTextSize => TextSize * 0.83f;
-
         public bool AutoDisplay
         {
             get => Dispatcher.Invoke(() => (bool)GetValue(AutoDisplayProperty));
