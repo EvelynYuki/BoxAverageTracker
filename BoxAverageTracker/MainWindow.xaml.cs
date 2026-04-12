@@ -287,28 +287,28 @@ namespace BoxAverageTracker
                         bool isBoxRandomizing = false;
                         int timeSinceLastRandom = 0;
 
-                        int previousTime = BlackOpsLibrary.ReadInt(Constants.C_TIMEADDRESS);
-                        int previousMoonTeddy = BlackOpsLibrary.ReadInt(Constants.C_MOONTEDDYBEAR);
+                        int previousTime = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
+                        int previousMoonTeddy = BlackOpsLibrary.ReadInt(T5_Constants.C_MOONTEDDYBEAR);
 
-                        int whitePreviousPoints = BlackOpsLibrary.ReadInt(Constants.C_WHITEPOINTSADDRESS);
-                        int whitePreviousKills = BlackOpsLibrary.ReadInt(Constants.C_WHITEKILLSADDRESS);
-                        int whitePreviousDowns = BlackOpsLibrary.ReadInt(Constants.C_WHITEDOWNSADDRESS);
-                        int whitePreviousRevives = BlackOpsLibrary.ReadInt(Constants.C_WHITEREVIVESADDRESS);
+                        int whitePreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
+                        int whitePreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
+                        int whitePreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEDOWNSADDRESS);
+                        int whitePreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEREVIVESADDRESS);
 
-                        int bluePreviousPoints = BlackOpsLibrary.ReadInt(Constants.C_BLUEPOINTSADDRESS);
-                        int bluePreviousKills = BlackOpsLibrary.ReadInt(Constants.C_BLUEKILLSADDRESS);
-                        int bluePreviousDowns = BlackOpsLibrary.ReadInt(Constants.C_BLUEDOWNSADDRESS);
-                        int bluePreviousRevives = BlackOpsLibrary.ReadInt(Constants.C_BLUEREVIVESADDRESS);
+                        int bluePreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEPOINTSADDRESS);
+                        int bluePreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEKILLSADDRESS);
+                        int bluePreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEDOWNSADDRESS);
+                        int bluePreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEREVIVESADDRESS);
 
-                        int yellowPreviousPoints = BlackOpsLibrary.ReadInt(Constants.C_YELLOWPOINTSADDRESS);
-                        int yellowPreviousKills = BlackOpsLibrary.ReadInt(Constants.C_YELLOWKILLSADDRESS);
-                        int yellowPreviousDowns = BlackOpsLibrary.ReadInt(Constants.C_YELLOWDOWNSADDRESS);
-                        int yellowPreviousRevives = BlackOpsLibrary.ReadInt(Constants.C_YELLOWREVIVESADDRESS);
+                        int yellowPreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWPOINTSADDRESS);
+                        int yellowPreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWKILLSADDRESS);
+                        int yellowPreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWDOWNSADDRESS);
+                        int yellowPreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWREVIVESADDRESS);
 
-                        int greenPreviousPoints = BlackOpsLibrary.ReadInt(Constants.C_GREENPOINTSADDRESS);
-                        int greenPreviousKills = BlackOpsLibrary.ReadInt(Constants.C_GREENKILLSADDRESS);
-                        int greenPreviousDowns = BlackOpsLibrary.ReadInt(Constants.C_GREENDOWNSADDRESS);
-                        int greenPreviousRevives = BlackOpsLibrary.ReadInt(Constants.C_GREENREVIVESADDRESS);
+                        int greenPreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENPOINTSADDRESS);
+                        int greenPreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENKILLSADDRESS);
+                        int greenPreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENDOWNSADDRESS);
+                        int greenPreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENREVIVESADDRESS);
 
                         InitializeInventories();
 
@@ -318,9 +318,9 @@ namespace BoxAverageTracker
                             {
                                 GameConnectedString = string.Empty;
 
-                                int timeCount = BlackOpsLibrary.ReadInt(Constants.C_TIMEADDRESS);
-                                int moonTeddy = BlackOpsLibrary.ReadInt(Constants.C_MOONTEDDYBEAR);
-                                int mapId = BlackOpsLibrary.ReadInt(Constants.C_MAPADDRESS);
+                                int timeCount = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
+                                int moonTeddy = BlackOpsLibrary.ReadInt(T5_Constants.C_MOONTEDDYBEAR);
+                                int mapId = BlackOpsLibrary.ReadInt(T5_Constants.C_MAPADDRESS);
 
                                 bool mustReset = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
 
@@ -330,27 +330,27 @@ namespace BoxAverageTracker
                                     RefreshWeaponAverages();
                                     ResetTracking();
                                 }
-                                else if (timeCount != previousTime && BlackOpsLibrary.ReadInt(Constants.C_MAPADDRESS) != 5)
+                                else if (timeCount != previousTime && BlackOpsLibrary.ReadInt(T5_Constants.C_MAPADDRESS) != 5)
                                 {
-                                    int whitePointsCount = BlackOpsLibrary.ReadInt(Constants.C_WHITEPOINTSADDRESS);
-                                    int whiteKillsCount = BlackOpsLibrary.ReadInt(Constants.C_WHITEKILLSADDRESS);
-                                    int whiteDownsCount = BlackOpsLibrary.ReadInt(Constants.C_WHITEDOWNSADDRESS);
-                                    int whiteRevivesCount = BlackOpsLibrary.ReadInt(Constants.C_WHITEREVIVESADDRESS);
+                                    int whitePointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
+                                    int whiteKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
+                                    int whiteDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEDOWNSADDRESS);
+                                    int whiteRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEREVIVESADDRESS);
 
-                                    int bluePointsCount = BlackOpsLibrary.ReadInt(Constants.C_BLUEPOINTSADDRESS);
-                                    int blueKillsCount = BlackOpsLibrary.ReadInt(Constants.C_BLUEKILLSADDRESS);
-                                    int blueDownsCount = BlackOpsLibrary.ReadInt(Constants.C_BLUEDOWNSADDRESS);
-                                    int blueRevivesCount = BlackOpsLibrary.ReadInt(Constants.C_BLUEREVIVESADDRESS);
+                                    int bluePointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEPOINTSADDRESS);
+                                    int blueKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEKILLSADDRESS);
+                                    int blueDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEDOWNSADDRESS);
+                                    int blueRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEREVIVESADDRESS);
 
-                                    int yellowPointsCount = BlackOpsLibrary.ReadInt(Constants.C_YELLOWPOINTSADDRESS);
-                                    int yellowKillsCount = BlackOpsLibrary.ReadInt(Constants.C_YELLOWKILLSADDRESS);
-                                    int yellowDownsCount = BlackOpsLibrary.ReadInt(Constants.C_YELLOWDOWNSADDRESS);
-                                    int yellowRevivesCount = BlackOpsLibrary.ReadInt(Constants.C_YELLOWREVIVESADDRESS);
+                                    int yellowPointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWPOINTSADDRESS);
+                                    int yellowKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWKILLSADDRESS);
+                                    int yellowDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWDOWNSADDRESS);
+                                    int yellowRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWREVIVESADDRESS);
 
-                                    int greenPointsCount = BlackOpsLibrary.ReadInt(Constants.C_GREENPOINTSADDRESS);
-                                    int greenKillsCount = BlackOpsLibrary.ReadInt(Constants.C_GREENKILLSADDRESS);
-                                    int greenDownsCount = BlackOpsLibrary.ReadInt(Constants.C_GREENDOWNSADDRESS);
-                                    int greenRevivesCount = BlackOpsLibrary.ReadInt(Constants.C_GREENREVIVESADDRESS);
+                                    int greenPointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENPOINTSADDRESS);
+                                    int greenKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENKILLSADDRESS);
+                                    int greenDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENDOWNSADDRESS);
+                                    int greenRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENREVIVESADDRESS);
 
                                     bool mustUpdate = false;
 
@@ -631,40 +631,40 @@ namespace BoxAverageTracker
         private void InitializeInventories()
         {
             m_WhiteInventory = ReadInts(
-                Constants.C_WHITEWEAPONSLOT1, Constants.C_WHITEWEAPONSLOT2, Constants.C_WHITEWEAPONSLOT3,
-                Constants.C_WHITEWEAPONSLOT4, Constants.C_WHITEWEAPONSLOT5, Constants.C_WHITEWEAPONSLOT6,
-                Constants.C_WHITEWEAPONSLOT7, Constants.C_WHITEWEAPONSLOT8, Constants.C_WHITEWEAPONSLOT9);
+                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
+                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
+                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
 
             m_BlueInventory = ReadInts(
-                Constants.C_BLUEWEAPONSLOT1, Constants.C_BLUEWEAPONSLOT2, Constants.C_BLUEWEAPONSLOT3,
-                Constants.C_BLUEWEAPONSLOT4, Constants.C_BLUEWEAPONSLOT5, Constants.C_BLUEWEAPONSLOT6,
-                Constants.C_BLUEWEAPONSLOT7, Constants.C_BLUEWEAPONSLOT8, Constants.C_BLUEWEAPONSLOT9);
+                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
+                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
+                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
 
             m_YellowInventory = ReadInts(
-                Constants.C_YELLOWWEAPONSLOT1, Constants.C_YELLOWWEAPONSLOT2, Constants.C_YELLOWWEAPONSLOT3,
-                Constants.C_YELLOWWEAPONSLOT4, Constants.C_YELLOWWEAPONSLOT5, Constants.C_YELLOWWEAPONSLOT6,
-                Constants.C_YELLOWWEAPONSLOT7, Constants.C_YELLOWWEAPONSLOT8, Constants.C_YELLOWWEAPONSLOT9);
+                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
+                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
+                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
 
             m_GreenInventory = ReadInts(
-                Constants.C_GREENWEAPONSLOT1, Constants.C_GREENWEAPONSLOT2, Constants.C_GREENWEAPONSLOT3,
-                Constants.C_GREENWEAPONSLOT4, Constants.C_GREENWEAPONSLOT5, Constants.C_GREENWEAPONSLOT6,
-                Constants.C_GREENWEAPONSLOT7, Constants.C_GREENWEAPONSLOT8, Constants.C_GREENWEAPONSLOT9);
+                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
+                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
+                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
 
             m_WhiteAmmos = ReadInts(
-                Constants.C_WHITEAMMOSSLOT1, Constants.C_WHITEAMMOSSLOT2, Constants.C_WHITEAMMOSSLOT3,
-                Constants.C_WHITEAMMOSSLOT1_2, Constants.C_WHITEAMMOSSLOT2_2, Constants.C_WHITEAMMOSSLOT3_2);
+                T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
+                T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
 
             m_BlueAmmos = ReadInts(
-                Constants.C_BLUEAMMOSSLOT1, Constants.C_BLUEAMMOSSLOT2, Constants.C_BLUEAMMOSSLOT3,
-                Constants.C_BLUEAMMOSSLOT1_2, Constants.C_BLUEAMMOSSLOT2_2, Constants.C_BLUEAMMOSSLOT3_2);
+                T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
+                T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
 
             m_YellowAmmos = ReadInts(
-                Constants.C_YELLOWAMMOSSLOT1, Constants.C_YELLOWAMMOSSLOT2, Constants.C_YELLOWAMMOSSLOT3,
-                Constants.C_YELLOWAMMOSSLOT1_2, Constants.C_YELLOWAMMOSSLOT2_2, Constants.C_YELLOWAMMOSSLOT3_2);
+                T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
+                T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
 
             m_GreenAmmos = ReadInts(
-                Constants.C_GREENAMMOSSLOT1, Constants.C_GREENAMMOSSLOT2, Constants.C_GREENAMMOSSLOT3,
-                Constants.C_GREENAMMOSSLOT1_2, Constants.C_GREENAMMOSSLOT2_2, Constants.C_GREENAMMOSSLOT3_2);
+                T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
+                T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
         }
 
         private List<int> ReadInts(params int[] addresses)
@@ -777,24 +777,24 @@ namespace BoxAverageTracker
         }
 
         private bool HasWhiteInventoryChanged() => HasInventoryChanged(m_WhiteInventory,
-            Constants.C_WHITEWEAPONSLOT1, Constants.C_WHITEWEAPONSLOT2, Constants.C_WHITEWEAPONSLOT3,
-            Constants.C_WHITEWEAPONSLOT4, Constants.C_WHITEWEAPONSLOT5, Constants.C_WHITEWEAPONSLOT6,
-            Constants.C_WHITEWEAPONSLOT7, Constants.C_WHITEWEAPONSLOT8, Constants.C_WHITEWEAPONSLOT9);
+            T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
+            T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
+            T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
 
         private bool HasBlueInventoryChanged() => HasInventoryChanged(m_BlueInventory,
-            Constants.C_BLUEWEAPONSLOT1, Constants.C_BLUEWEAPONSLOT2, Constants.C_BLUEWEAPONSLOT3,
-            Constants.C_BLUEWEAPONSLOT4, Constants.C_BLUEWEAPONSLOT5, Constants.C_BLUEWEAPONSLOT6,
-            Constants.C_BLUEWEAPONSLOT7, Constants.C_BLUEWEAPONSLOT8, Constants.C_BLUEWEAPONSLOT9);
+            T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
+            T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
+            T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
 
         private bool HasYellowInventoryChanged() => HasInventoryChanged(m_YellowInventory,
-            Constants.C_YELLOWWEAPONSLOT1, Constants.C_YELLOWWEAPONSLOT2, Constants.C_YELLOWWEAPONSLOT3,
-            Constants.C_YELLOWWEAPONSLOT4, Constants.C_YELLOWWEAPONSLOT5, Constants.C_YELLOWWEAPONSLOT6,
-            Constants.C_YELLOWWEAPONSLOT7, Constants.C_YELLOWWEAPONSLOT8, Constants.C_YELLOWWEAPONSLOT9);
+            T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
+            T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
+            T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
 
         private bool HasGreenInventoryChanged() => HasInventoryChanged(m_GreenInventory,
-            Constants.C_GREENWEAPONSLOT1, Constants.C_GREENWEAPONSLOT2, Constants.C_GREENWEAPONSLOT3,
-            Constants.C_GREENWEAPONSLOT4, Constants.C_GREENWEAPONSLOT5, Constants.C_GREENWEAPONSLOT6,
-            Constants.C_GREENWEAPONSLOT7, Constants.C_GREENWEAPONSLOT8, Constants.C_GREENWEAPONSLOT9);
+            T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
+            T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
+            T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
 
         private bool HasAmmoBought(List<int> ammos, params int[] addresses)
         {
@@ -806,38 +806,38 @@ namespace BoxAverageTracker
         }
 
         private bool HasWhiteBoughtAmmo() => HasAmmoBought(m_WhiteAmmos,
-            Constants.C_WHITEAMMOSSLOT1, Constants.C_WHITEAMMOSSLOT2, Constants.C_WHITEAMMOSSLOT3,
-            Constants.C_WHITEAMMOSSLOT1_2, Constants.C_WHITEAMMOSSLOT2_2, Constants.C_WHITEAMMOSSLOT3_2);
+            T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
+            T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
 
         private bool HasBlueBoughtAmmo() => HasAmmoBought(m_BlueAmmos,
-            Constants.C_BLUEAMMOSSLOT1, Constants.C_BLUEAMMOSSLOT2, Constants.C_BLUEAMMOSSLOT3,
-            Constants.C_BLUEAMMOSSLOT1_2, Constants.C_BLUEAMMOSSLOT2_2, Constants.C_BLUEAMMOSSLOT3_2);
+            T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
+            T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
 
         private bool HasYellowBoughtAmmo() => HasAmmoBought(m_YellowAmmos,
-            Constants.C_YELLOWAMMOSSLOT1, Constants.C_YELLOWAMMOSSLOT2, Constants.C_YELLOWAMMOSSLOT3,
-            Constants.C_YELLOWAMMOSSLOT1_2, Constants.C_YELLOWAMMOSSLOT2_2, Constants.C_YELLOWAMMOSSLOT3_2);
+            T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
+            T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
 
         private bool HasGreenBoughtAmmo() => HasAmmoBought(m_GreenAmmos,
-            Constants.C_GREENAMMOSSLOT1, Constants.C_GREENAMMOSSLOT2, Constants.C_GREENAMMOSSLOT3,
-            Constants.C_GREENAMMOSSLOT1_2, Constants.C_GREENAMMOSSLOT2_2, Constants.C_GREENAMMOSSLOT3_2);
+            T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
+            T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
 
         private void UpdateAmmos()
         {
             m_WhiteAmmos = ReadInts(
-                Constants.C_WHITEAMMOSSLOT1, Constants.C_WHITEAMMOSSLOT2, Constants.C_WHITEAMMOSSLOT3,
-                Constants.C_WHITEAMMOSSLOT1_2, Constants.C_WHITEAMMOSSLOT2_2, Constants.C_WHITEAMMOSSLOT3_2);
+                T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
+                T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
 
             m_BlueAmmos = ReadInts(
-                Constants.C_BLUEAMMOSSLOT1, Constants.C_BLUEAMMOSSLOT2, Constants.C_BLUEAMMOSSLOT3,
-                Constants.C_BLUEAMMOSSLOT1_2, Constants.C_BLUEAMMOSSLOT2_2, Constants.C_BLUEAMMOSSLOT3_2);
+                T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
+                T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
 
             m_YellowAmmos = ReadInts(
-                Constants.C_YELLOWAMMOSSLOT1, Constants.C_YELLOWAMMOSSLOT2, Constants.C_YELLOWAMMOSSLOT3,
-                Constants.C_YELLOWAMMOSSLOT1_2, Constants.C_YELLOWAMMOSSLOT2_2, Constants.C_YELLOWAMMOSSLOT3_2);
+                T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
+                T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
 
             m_GreenAmmos = ReadInts(
-                Constants.C_GREENAMMOSSLOT1, Constants.C_GREENAMMOSSLOT2, Constants.C_GREENAMMOSSLOT3,
-                Constants.C_GREENAMMOSSLOT1_2, Constants.C_GREENAMMOSSLOT2_2, Constants.C_GREENAMMOSSLOT3_2);
+                T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
+                T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
         }
 
         private void UpdateChangedWeapon()
@@ -874,30 +874,30 @@ namespace BoxAverageTracker
         {
             var whiteSlots = new[]
             {
-                Constants.C_WHITEWEAPONSLOT1, Constants.C_WHITEWEAPONSLOT2, Constants.C_WHITEWEAPONSLOT3,
-                Constants.C_WHITEWEAPONSLOT4, Constants.C_WHITEWEAPONSLOT5, Constants.C_WHITEWEAPONSLOT6,
-                Constants.C_WHITEWEAPONSLOT7, Constants.C_WHITEWEAPONSLOT8, Constants.C_WHITEWEAPONSLOT9
+                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
+                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
+                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9
             };
 
             var blueSlots = new[]
             {
-                Constants.C_BLUEWEAPONSLOT1, Constants.C_BLUEWEAPONSLOT2, Constants.C_BLUEWEAPONSLOT3,
-                Constants.C_BLUEWEAPONSLOT4, Constants.C_BLUEWEAPONSLOT5, Constants.C_BLUEWEAPONSLOT6,
-                Constants.C_BLUEWEAPONSLOT7, Constants.C_BLUEWEAPONSLOT8, Constants.C_BLUEWEAPONSLOT9
+                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
+                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
+                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9
             };
 
             var yellowSlots = new[]
             {
-                Constants.C_YELLOWWEAPONSLOT1, Constants.C_YELLOWWEAPONSLOT2, Constants.C_YELLOWWEAPONSLOT3,
-                Constants.C_YELLOWWEAPONSLOT4, Constants.C_YELLOWWEAPONSLOT5, Constants.C_YELLOWWEAPONSLOT6,
-                Constants.C_YELLOWWEAPONSLOT7, Constants.C_YELLOWWEAPONSLOT8, Constants.C_YELLOWWEAPONSLOT9
+                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
+                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
+                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9
             };
 
             var greenSlots = new[]
             {
-                Constants.C_GREENWEAPONSLOT1, Constants.C_GREENWEAPONSLOT2, Constants.C_GREENWEAPONSLOT3,
-                Constants.C_GREENWEAPONSLOT4, Constants.C_GREENWEAPONSLOT5, Constants.C_GREENWEAPONSLOT6,
-                Constants.C_GREENWEAPONSLOT7, Constants.C_GREENWEAPONSLOT8, Constants.C_GREENWEAPONSLOT9
+                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
+                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
+                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9
             };
 
             for (int i = 0; i < whiteSlots.Length; i++)
@@ -930,27 +930,27 @@ namespace BoxAverageTracker
         private void UpdateInventories()
         {
             var white = ReadInts(
-                Constants.C_WHITEWEAPONSLOT1, Constants.C_WHITEWEAPONSLOT2, Constants.C_WHITEWEAPONSLOT3,
-                Constants.C_WHITEWEAPONSLOT4, Constants.C_WHITEWEAPONSLOT5, Constants.C_WHITEWEAPONSLOT6,
-                Constants.C_WHITEWEAPONSLOT7, Constants.C_WHITEWEAPONSLOT8, Constants.C_WHITEWEAPONSLOT9);
+                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
+                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
+                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
             m_WhiteInventory = white;
 
             var blue = ReadInts(
-                Constants.C_BLUEWEAPONSLOT1, Constants.C_BLUEWEAPONSLOT2, Constants.C_BLUEWEAPONSLOT3,
-                Constants.C_BLUEWEAPONSLOT4, Constants.C_BLUEWEAPONSLOT5, Constants.C_BLUEWEAPONSLOT6,
-                Constants.C_BLUEWEAPONSLOT7, Constants.C_BLUEWEAPONSLOT8, Constants.C_BLUEWEAPONSLOT9);
+                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
+                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
+                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
             m_BlueInventory = blue;
 
             var yellow = ReadInts(
-                Constants.C_YELLOWWEAPONSLOT1, Constants.C_YELLOWWEAPONSLOT2, Constants.C_YELLOWWEAPONSLOT3,
-                Constants.C_YELLOWWEAPONSLOT4, Constants.C_YELLOWWEAPONSLOT5, Constants.C_YELLOWWEAPONSLOT6,
-                Constants.C_YELLOWWEAPONSLOT7, Constants.C_YELLOWWEAPONSLOT8, Constants.C_YELLOWWEAPONSLOT9);
+                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
+                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
+                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
             m_YellowInventory = yellow;
 
             var green = ReadInts(
-                Constants.C_GREENWEAPONSLOT1, Constants.C_GREENWEAPONSLOT2, Constants.C_GREENWEAPONSLOT3,
-                Constants.C_GREENWEAPONSLOT4, Constants.C_GREENWEAPONSLOT5, Constants.C_GREENWEAPONSLOT6,
-                Constants.C_GREENWEAPONSLOT7, Constants.C_GREENWEAPONSLOT8, Constants.C_GREENWEAPONSLOT9);
+                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
+                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
+                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
             m_GreenInventory = green;
         }
 

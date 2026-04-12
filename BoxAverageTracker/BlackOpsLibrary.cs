@@ -7,9 +7,12 @@ namespace BoxAverageTracker
 {
     public static class Constants
     {
-        #region Members
         public const int C_PROCESS_ALL_ACCESS = 0x1F0FFF;
+    }
 
+    public static class T5_Constants
+    {
+        #region Members
         public const int C_TIMEADDRESS = 0x01A79870;
         public const int C_MAPADDRESS = 0x02F67B6C;
         public const int C_MOONTEDDYBEAR = 0x0328F674;
@@ -110,6 +113,41 @@ namespace BoxAverageTracker
         #endregion
     }
 
+    public static class T6_Constants
+    {
+        #region Members
+        public const int C_TIMEADDRESS = 0x290B8BC;
+        public const int C_MAPADDRESS1 = 0x107F0B4;
+        public const int C_MAPADDRESS2 = 0x107F858;
+        public const int C_MAPADDRESS3 = 0x107FD70;
+
+        public const int C_WHITEPOINTSADDRESS = 0x2347D68;
+        public const int C_WHITEKILLSADDRESS = 0x111E180;
+        public const int C_WHITEDOWNSADDRESS = 0x111E198;
+        public const int C_WHITEREVIVESADDRESS = 0x111E19C;
+
+        public const int C_WHITEWEAPONSLOT1 = 0x127586C;
+        public const int C_WHITEWEAPONSLOT2 = 0x1275888;
+        public const int C_WHITEWEAPONSLOT3 = 0x12758A4;
+        public const int C_WHITEWEAPONSLOT4 = 0x12758C0;
+        public const int C_WHITEWEAPONSLOT5 = 0x12758DC;
+        public const int C_WHITEWEAPONSLOT6 = 0x12758F8;
+        public const int C_WHITEWEAPONSLOT7 = 0x1275914;
+        public const int C_WHITEWEAPONSLOT8 = 0x1275930;
+        public const int C_WHITEWEAPONSLOT9 = 0x127594C;
+        public const int C_WHITEWEAPONSLOT10 = 0x1275968;
+        public const int C_WHITEWEAPONSLOT11 = 0x1275984;
+        public const int C_WHITEWEAPONSLOT12 = 0x12759A0;
+
+        public const int C_WHITEAMMOSSLOT1 = 0x1275A34;
+        public const int C_WHITEAMMOSSLOT1_2 = 0x12759F8;
+        public const int C_WHITEAMMOSSLOT2 = 0x1275A3C;
+        public const int C_WHITEAMMOSSLOT2_2 = 0x1275A00;
+        public const int C_WHITEAMMOSSLOT3 = 0x1275A44;
+        public const int C_WHITEAMMOSSLOT3_2 = 0x1275A08;
+        #endregion
+    }
+
     public static class BlackOpsLibrary
     {
         #region Imports
@@ -137,6 +175,7 @@ namespace BoxAverageTracker
         #region Members
         public static Process m_BlackOpsProcess = null;
         public static IntPtr? m_ProcessHandle = IntPtr.Zero;
+        public static bool is_t6 = false;
 
         public static Dictionary<int, string> m_AscensionWeapons = new Dictionary<int, string>
                     {
@@ -613,6 +652,7 @@ namespace BoxAverageTracker
 
                     if (count > 0)
                     {
+                        // TODO: allow users to select the game instance
                         m_BlackOpsProcess = processes[0];
                     }
                 }
