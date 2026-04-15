@@ -320,17 +320,16 @@ namespace BoxAverageTracker
 
                                 int timeCount = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
                                 int moonTeddy = BlackOpsLibrary.ReadInt(T5_Constants.C_MOONTEDDYBEAR);
-                                int mapId = BlackOpsLibrary.ReadInt(T5_Constants.C_MAPADDRESS);
-
+                                string mapName = BlackOpsLibrary.ReadString(T5_Constants.C_MAPNAME_ADDRESS);
                                 bool mustReset = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
 
                                 if (mustReset)
                                 {
-                                    UpdateSelectedMap(mapId);
+                                    UpdateSelectedMap(mapName);
                                     RefreshWeaponAverages();
                                     ResetTracking();
                                 }
-                                else if (timeCount != previousTime && BlackOpsLibrary.ReadInt(T5_Constants.C_MAPADDRESS) != 5)
+                                else if (timeCount != previousTime && mapName != "frontend")
                                 {
                                     int whitePointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
                                     int whiteKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
@@ -526,11 +525,11 @@ namespace BoxAverageTracker
             WeaponAverages = new ObservableCollection<KeyValuePair<string, float>>(WeaponAverages.Select(kv => new KeyValuePair<string, float>(kv.Key, 0f)));
         }
 
-        private void UpdateSelectedMap(int mapId)
+        private void UpdateSelectedMap(string mapId)
         {
             switch (mapId)
             {
-                case 3:
+                case "zombie_cod5_prototype":
                     if (SelectedMap != "Nacht Der Untoten")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -539,11 +538,11 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.Add("Thundergun");
                     }
                     break;
-                case 5:
+                case "frontend":
                     m_WeaponsToDisplay = new List<string>();
                     SetSelectedMap("MainMenu");
                     break;
-                case 37:
+                case "zombie_theater":
                     if (SelectedMap != "Kino der Toten")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -552,7 +551,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.Add("Thundergun");
                     }
                     break;
-                case 50:
+                case "zombie_cod5_asylum":
                     if (SelectedMap != "Verruckt")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -561,7 +560,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" });
                     }
                     break;
-                case 77:
+                case "zombie_pentagon":
                     if (SelectedMap != "Five")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -570,7 +569,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" });
                     }
                     break;
-                case 85:
+                case "zombie_coast":
                     if (SelectedMap != "Call of the Dead")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -579,7 +578,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.AddRange(new[] { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" });
                     }
                     break;
-                case 90:
+                case "zombie_cod5_factory":
                     if (SelectedMap != "Der Riese")
                     {
                         SetSelectedMap("Der Riese");
@@ -587,7 +586,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
                     }
                     break;
-                case 99:
+                case "zombie_cod5_sumpf":
                     if (SelectedMap != "Shi No Numa")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -596,7 +595,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
                     }
                     break;
-                case 129:
+                case "zombie_temple":
                     if (SelectedMap != "Shangri-la")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -605,7 +604,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.Add("31-79 Jgb 215");
                     }
                     break;
-                case 163:
+                case "zombie_moon":
                     if (SelectedMap != "Moon")
                     {
                         m_WeaponsToDisplay = new List<string>();
@@ -614,7 +613,7 @@ namespace BoxAverageTracker
                         m_WeaponsBeingTraded.AddRange(new[] { "Gersh", "QED" });
                     }
                     break;
-                case 189:
+                case "zombie_cosmodrome":
                     if (SelectedMap != "Ascension")
                     {
                         m_WeaponsToDisplay = new List<string>();

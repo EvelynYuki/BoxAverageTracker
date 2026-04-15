@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
+using System.Text;
 
 namespace BoxAverageTracker
 {
@@ -12,11 +13,12 @@ namespace BoxAverageTracker
 
     public static class T5_Constants
     {
-        #region Members
         public const int C_TIMEADDRESS = 0x01A79870;
-        public const int C_MAPADDRESS = 0x02F67B6C;
+        public const int C_MEMEADDRESS = 0x401337;
+        public const int C_MAPNAME_ADDRESS = 0x25033E8;
         public const int C_MOONTEDDYBEAR = 0x0328F674;
 
+        #region White Addresses
         public const int C_WHITEPOINTSADDRESS = 0x01C0A6C8;
         public const int C_WHITEKILLSADDRESS = 0x01C0A6CC;
         public const int C_WHITEDOWNSADDRESS = 0x01C0A6E4;
@@ -38,9 +40,9 @@ namespace BoxAverageTracker
         public const int C_WHITEAMMOSSLOT2_2 = 0x01C08F10;
         public const int C_WHITEAMMOSSLOT3 = 0x01C08EA0;
         public const int C_WHITEAMMOSSLOT3_2 = 0x01C08F18;
+        #endregion
 
-
-
+        #region Blue Addresses
         public const int C_BLUEPOINTSADDRESS = 0x01C0C3F0;
         public const int C_BLUEKILLSADDRESS = 0x01C0C3F4;
         public const int C_BLUEDOWNSADDRESS = 0x01C0C40C;
@@ -62,9 +64,9 @@ namespace BoxAverageTracker
         public const int C_BLUEAMMOSSLOT2_2 = 0x01C0AC38;
         public const int C_BLUEAMMOSSLOT3 = 0x01C0ABC8;
         public const int C_BLUEAMMOSSLOT3_2 = 0x01C0AC46;
+        #endregion
 
-
-
+        #region Yellow Addresses
         public const int C_YELLOWPOINTSADDRESS = 0x01C0E118;
         public const int C_YELLOWKILLSADDRESS = 0x01C0E11C;
         public const int C_YELLOWDOWNSADDRESS = 0x01C0E134;
@@ -86,9 +88,9 @@ namespace BoxAverageTracker
         public const int C_YELLOWAMMOSSLOT2_2 = 0x01C0C8E8;
         public const int C_YELLOWAMMOSSLOT3 = 0x01C0C8F0;
         public const int C_YELLOWAMMOSSLOT3_2 = 0x01C0C96E;
+        #endregion
 
-
-
+        #region Green Addresses
         public const int C_GREENPOINTSADDRESS = 0x01C0FE40;
         public const int C_GREENKILLSADDRESS = 0x01C0FE44;
         public const int C_GREENDOWNSADDRESS = 0x01C0FE5C;
@@ -115,12 +117,15 @@ namespace BoxAverageTracker
 
     public static class T6_Constants
     {
-        #region Members
         public const int C_TIMEADDRESS = 0x290B8BC;
-        public const int C_MAPADDRESS1 = 0x107F0B4;
-        public const int C_MAPADDRESS2 = 0x107F858;
-        public const int C_MAPADDRESS3 = 0x107FD70;
+        public const int C_MEMEADDRESS = 0x401337;
+        public const int C_DEMO_ADDRESS = 0x30A3400;
 
+        public const int C_MAPNAME_ADDRESS = 0x111EDF0;
+        public const int C_GAMETYPE_ADDRESS = 0x30C3574;
+        public const int C_STARTLOCATION_ADDRESS = 0x30C3874;
+
+        #region White Addresses
         public const int C_WHITEPOINTSADDRESS = 0x2347D68;
         public const int C_WHITEKILLSADDRESS = 0x111E180;
         public const int C_WHITEDOWNSADDRESS = 0x111E198;
@@ -145,6 +150,18 @@ namespace BoxAverageTracker
         public const int C_WHITEAMMOSSLOT2_2 = 0x1275A00;
         public const int C_WHITEAMMOSSLOT3 = 0x1275A44;
         public const int C_WHITEAMMOSSLOT3_2 = 0x1275A08;
+        #endregion
+
+        #region Blue Addresses
+
+        #endregion
+
+        #region Yellow Addresses
+
+        #endregion
+
+        #region Green Addresses
+
         #endregion
     }
 
@@ -176,6 +193,192 @@ namespace BoxAverageTracker
         public static Process m_BlackOpsProcess = null;
         public static IntPtr? m_ProcessHandle = IntPtr.Zero;
         public static bool is_t6 = false;
+        #endregion
+
+        #region Game Process
+        public static Process BlackOpsProcess
+        {
+            get
+            {
+                if (m_BlackOpsProcess != null)
+                {
+                    try
+                    {
+                        DateTime exitTime = m_BlackOpsProcess.ExitTime;
+                        m_BlackOpsProcess = null;
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+
+                if (m_BlackOpsProcess == null)
+                {
+                    Process[] processes = Process.GetProcessesByName("BlackOps");
+                    int count = processes.Length;
+
+                    if (count <= 0)
+                    {
+                        processes = Process.GetProcessesByName("BGamerT5");
+                        count = processes.Length;
+                    }
+
+                    if (count <= 0)
+                    {
+                        processes = Process.GetProcessesByName("plutonium-bootstrapper-win32");
+                        count = processes.Length;
+                    }
+
+                    if (m_BlackOpsProcess != null && count <= 0)
+                    {
+                        m_BlackOpsProcess = null;
+                    }
+
+                    if (count > 0)
+                    {
+                        // TODO: allow users to select the game instance
+                        m_BlackOpsProcess = processes[0];
+                    }
+                }
+
+                return m_BlackOpsProcess;
+            }
+        }
+
+        public static IntPtr? BlackOpsHandle
+        {
+            get
+            {
+                if (BlackOpsProcess == null)
+                {
+                    m_ProcessHandle = IntPtr.Zero;
+                }
+                if ((m_ProcessHandle == IntPtr.Zero || m_ProcessHandle == null) && BlackOpsProcess != null)
+                {
+                    m_ProcessHandle = OpenProcess(Constants.C_PROCESS_ALL_ACCESS, false, BlackOpsProcess.Id);
+                }
+
+                return m_ProcessHandle;
+            }
+        }
+
+        public static bool IsT5
+        {
+            get
+            {
+                return ReadInt(T5_Constants.C_MEMEADDRESS) == 1952329748;
+            }
+        }
+
+        public static bool IsT6
+        {
+            get
+            {
+                return ReadInt(T6_Constants.C_MEMEADDRESS) == -402650513;
+            }
+        }
+        #endregion
+
+        #region T5 Weapons
+        public static Dictionary<int, string> m_KinoDerTotenWeapons = new Dictionary<int, string>
+        {
+            { 9, "Python" },
+            { 10, "Python" },
+            { 11, "CZ75" },
+            { 12, "CZ75" },
+            { 18, "G11" },
+            { 19, "G11" },
+            { 20, "FAMAS" },
+            { 21, "FAMAS" },
+            { 33, "Spectre" },
+            { 34, "Spectre" },
+            { 36, "CZ75x2" },
+            { 38, "CZ75x2" },
+            { 43, "SPAS-12" },
+            { 44, "SPAS-12" },
+            { 45, "HS-10" },
+            { 47, "HS-10" },
+            { 48, "AUG" },
+            { 49, "AUG" },
+            { 51, "Galil" },
+            { 52, "Galil" },
+            { 53, "Commando" },
+            { 54, "Commando" },
+            { 55, "FN FAL" },
+            { 56, "FN FAL" },
+            { 57, "Dragunov" },
+            { 58, "Dragunov" },
+            { 59, "L96A1" },
+            { 60, "L96A1" },
+            { 61, "RPK" },
+            { 62, "RPK" },
+            { 63, "HK21" },
+            { 64, "HK21" },
+            { 65, "M72 LAW" },
+            { 66, "M72 LAW" },
+            { 67, "China Lake" },
+            { 68, "China Lake" },
+            { 70, "Ray Gun" },
+            { 71, "Ray Gun" },
+            { 72, "Thundergun" },
+            { 73, "Thundergun" },
+            { 74, "Crossbow" },
+            { 75, "Crossbow" },
+            { 76, "Ballistic Knife" },
+            { 77, "Ballistic Knife" },
+            { 78, "Ballistic Knife" },
+            { 79, "Ballistic Knife" },
+        };
+
+        public static Dictionary<int, string> m_FiveWeapons = new Dictionary<int, string>
+        {
+            { 8, "Python" },
+            { 9, "Python" },
+            { 10, "CZ75" },
+            { 11, "CZ75" },
+            { 17, "G11" },
+            { 18, "G11" },
+            { 19, "FAMAS" },
+            { 20, "FAMAS" },
+            { 30, "Spectre" },
+            { 31, "Spectre" },
+            { 33, "CZ75x2" },
+            { 35, "CZ75x2" },
+            { 40, "SPAS-12" },
+            { 41, "SPAS-12" },
+            { 42, "HS-10" },
+            { 44, "HS-10" },
+            { 45, "AUG" },
+            { 46, "AUG" },
+            { 48, "Galil" },
+            { 49, "Galil" },
+            { 50, "Commando" },
+            { 51, "Commando" },
+            { 52, "FN FAL" },
+            { 53, "FN FAL" },
+            { 54, "Dragunov" },
+            { 55, "Dragunov" },
+            { 56, "L96A1" },
+            { 57, "L96A1" },
+            { 58, "RPK" },
+            { 59, "RPK" },
+            { 60, "HK21" },
+            { 61, "HK21" },
+            { 62, "M72 LAW" },
+            { 63, "M72 LAW" },
+            { 64, "China Lake" },
+            { 65, "China Lake" },
+            { 67, "Ray Gun" },
+            { 68, "Ray Gun" },
+            { 69, "Winter's howl" },
+            { 70, "Winter's howl" },
+            { 72, "Crossbow" },
+            { 73, "Crossbow" },
+            { 74, "Ballistic Knife" },
+            { 75, "Ballistic Knife" },
+            { 76, "Ballistic Knife" },
+            { 77, "Ballistic Knife" },
+        };
 
         public static Dictionary<int, string> m_AscensionWeapons = new Dictionary<int, string>
                     {
@@ -281,400 +484,247 @@ namespace BoxAverageTracker
                         { 80, "Ballistic Knife" },
                     };
 
-        public static Dictionary<int, string> m_DerRieseWeapons = new Dictionary<int, string>
-                    {
-                        { 6, "Python" },
-                        { 31, "Python" },
-                        { 7, "CZ75" },
-                        { 32, "CZ75" },
-                        { 8, "G11" },
-                        { 33, "G11" },
-                        { 9, "FAMAS" },
-                        { 34, "FAMAS" },
-                        { 10, "Spectre" },
-                        { 35, "Spectre" },
-                        { 12, "CZ75x2" },
-                        { 37, "CZ75x2" },
-                        { 13, "SPAS-12" },
-                        { 38, "SPAS-12" },
-                        { 14, "HS-10" },
-                        { 40, "HS-10" },
-                        { 15, "AUG" },
-                        { 41, "AUG" },
-                        { 16, "Galil" },
-                        { 43, "Galil" },
-                        { 17, "Commando" },
-                        { 44, "Commando" },
-                        { 18, "FN FAL" },
-                        { 45, "FN FAL" },
-                        { 19, "Dragunov" },
-                        { 46, "Dragunov" },
-                        { 20, "L96A1" },
-                        { 47, "L96A1" },
-                        { 21, "RPK" },
-                        { 48, "RPK" },
-                        { 22, "HK21" },
-                        { 49, "HK21" },
-                        { 23, "M72 LAW" },
-                        { 50, "M72 LAW" },
-                        { 24, "China Lake" },
-                        { 51, "China Lake" },
-                        { 26, "Crossbow" },
-                        { 52, "Crossbow" },
-                        { 27, "Ballistic Knife" },
-                        { 53, "Ballistic Knife" },
-                        { 28, "Ballistic Knife" },
-                        { 54, "Ballistic Knife" },
-                        { 76, "Ray Gun" },
-                        { 77, "Ray Gun" },
-                        { 78, "Wunderwaffe DG-2" },
-                        { 79, "Wunderwaffe DG-2" },
-                    };
-
-        public static Dictionary<int, string> m_FiveWeapons = new Dictionary<int, string>
-                    {
-                        { 8, "Python" },
-                        { 9, "Python" },
-                        { 10, "CZ75" },
-                        { 11, "CZ75" },
-                        { 17, "G11" },
-                        { 18, "G11" },
-                        { 19, "FAMAS" },
-                        { 20, "FAMAS" },
-                        { 30, "Spectre" },
-                        { 31, "Spectre" },
-                        { 33, "CZ75x2" },
-                        { 35, "CZ75x2" },
-                        { 40, "SPAS-12" },
-                        { 41, "SPAS-12" },
-                        { 42, "HS-10" },
-                        { 44, "HS-10" },
-                        { 45, "AUG" },
-                        { 46, "AUG" },
-                        { 48, "Galil" },
-                        { 49, "Galil" },
-                        { 50, "Commando" },
-                        { 51, "Commando" },
-                        { 52, "FN FAL" },
-                        { 53, "FN FAL" },
-                        { 54, "Dragunov" },
-                        { 55, "Dragunov" },
-                        { 56, "L96A1" },
-                        { 57, "L96A1" },
-                        { 58, "RPK" },
-                        { 59, "RPK" },
-                        { 60, "HK21" },
-                        { 61, "HK21" },
-                        { 62, "M72 LAW" },
-                        { 63, "M72 LAW" },
-                        { 64, "China Lake" },
-                        { 65, "China Lake" },
-                        { 67, "Ray Gun" },
-                        { 68, "Ray Gun" },
-                        { 69, "Winter's howl" },
-                        { 70, "Winter's howl" },
-                        { 72, "Crossbow" },
-                        { 73, "Crossbow" },
-                        { 74, "Ballistic Knife" },
-                        { 75, "Ballistic Knife" },
-                        { 76, "Ballistic Knife" },
-                        { 77, "Ballistic Knife" },
-                    };
-
-        public static Dictionary<int, string> m_KinoDerTotenWeapons = new Dictionary<int, string>
-                    {
-                        { 9, "Python" },
-                        { 10, "Python" },
-                        { 11, "CZ75" },
-                        { 12, "CZ75" },
-                        { 18, "G11" },
-                        { 19, "G11" },
-                        { 20, "FAMAS" },
-                        { 21, "FAMAS" },
-                        { 33, "Spectre" },
-                        { 34, "Spectre" },
-                        { 36, "CZ75x2" },
-                        { 38, "CZ75x2" },
-                        { 43, "SPAS-12" },
-                        { 44, "SPAS-12" },
-                        { 45, "HS-10" },
-                        { 47, "HS-10" },
-                        { 48, "AUG" },
-                        { 49, "AUG" },
-                        { 51, "Galil" },
-                        { 52, "Galil" },
-                        { 53, "Commando" },
-                        { 54, "Commando" },
-                        { 55, "FN FAL" },
-                        { 56, "FN FAL" },
-                        { 57, "Dragunov" },
-                        { 58, "Dragunov" },
-                        { 59, "L96A1" },
-                        { 60, "L96A1" },
-                        { 61, "RPK" },
-                        { 62, "RPK" },
-                        { 63, "HK21" },
-                        { 64, "HK21" },
-                        { 65, "M72 LAW" },
-                        { 66, "M72 LAW" },
-                        { 67, "China Lake" },
-                        { 68, "China Lake" },
-                        { 70, "Ray Gun" },
-                        { 71, "Ray Gun" },
-                        { 72, "Thundergun" },
-                        { 73, "Thundergun" },
-                        { 74, "Crossbow" },
-                        { 75, "Crossbow" },
-                        { 76, "Ballistic Knife" },
-                        { 77, "Ballistic Knife" },
-                        { 78, "Ballistic Knife" },
-                        { 79, "Ballistic Knife" },
-                    };
+        public static Dictionary<int, string> m_ShangriLaWeapons = new Dictionary<int, string>
+        {
+            { 8, "Python" },
+            { 9, "Python" },
+            { 10, "CZ75" },
+            { 11, "CZ75" },
+            { 17, "G11" },
+            { 18, "G11" },
+            { 19, "FAMAS" },
+            { 20, "FAMAS" },
+            { 30, "Spectre" },
+            { 31, "Spectre" },
+            { 33, "CZ75x2" },
+            { 35, "CZ75x2" },
+            { 40, "SPAS-12" },
+            { 41, "SPAS-12" },
+            { 42, "HS-10" },
+            { 44, "HS-10" },
+            { 45, "AUG" },
+            { 46, "AUG" },
+            { 48, "Galil" },
+            { 49, "Galil" },
+            { 50, "Commando" },
+            { 51, "Commando" },
+            { 52, "FN FAL" },
+            { 53, "FN FAL" },
+            { 54, "Dragunov" },
+            { 55, "Dragunov" },
+            { 56, "L96A1" },
+            { 57, "L96A1" },
+            { 58, "RPK" },
+            { 59, "RPK" },
+            { 60, "HK21" },
+            { 61, "HK21" },
+            { 62, "M72 LAW" },
+            { 63, "M72 LAW" },
+            { 64, "China Lake" },
+            { 65, "China Lake" },
+            { 67, "Ray Gun" },
+            { 68, "Ray Gun" },
+            { 69, "31-79 Jgb 215" },
+            { 70, "31-79 Jgb 215" },
+            { 71, "Crossbow" },
+            { 72, "Crossbow" },
+            { 73, "Ballistic Knife" },
+            { 74, "Ballistic Knife" },
+            { 75, "Ballistic Knife" },
+            { 76, "Ballistic Knife" },
+        };
 
         public static Dictionary<int, string> m_MoonWeapons = new Dictionary<int, string>
-                    {
-                        { 9, "Python" },
-                        { 10, "Python" },
-                        { 11, "CZ75" },
-                        { 12, "CZ75" },
-                        { 18, "G11" },
-                        { 19, "G11" },
-                        { 20, "FAMAS" },
-                        { 21, "FAMAS" },
-                        { 33, "Spectre" },
-                        { 34, "Spectre" },
-                        { 36, "CZ75x2" },
-                        { 38, "CZ75x2" },
-                        { 43, "SPAS-12" },
-                        { 44, "SPAS-12" },
-                        { 45, "HS-10" },
-                        { 47, "HS-10" },
-                        { 48, "AUG" },
-                        { 49, "AUG" },
-                        { 51, "Galil" },
-                        { 52, "Galil" },
-                        { 53, "Commando" },
-                        { 54, "Commando" },
-                        { 55, "FN FAL" },
-                        { 56, "FN FAL" },
-                        { 57, "Dragunov" },
-                        { 58, "Dragunov" },
-                        { 59, "L96A1" },
-                        { 60, "L96A1" },
-                        { 61, "RPK" },
-                        { 62, "RPK" },
-                        { 63, "HK21" },
-                        { 64, "HK21" },
-                        { 65, "M72 LAW" },
-                        { 66, "M72 LAW" },
-                        { 67, "China Lake" },
-                        { 68, "China Lake" },
-                        { 69, "Ballistic Knife" },
-                        { 70, "Ballistic Knife" },
-                        { 71, "Ballistic Knife" },
-                        { 72, "Ballistic Knife" },
-                        { 73, "Gersh" },
-                        { 74, "Ray Gun" },
-                        { 75, "Ray Gun" },
-                        { 76, "QED" },
-                        { 78, "Wavegun" },
-                        { 81, "Wavegun" },
-                    };
+        {
+            { 9, "Python" },
+            { 10, "Python" },
+            { 11, "CZ75" },
+            { 12, "CZ75" },
+            { 18, "G11" },
+            { 19, "G11" },
+            { 20, "FAMAS" },
+            { 21, "FAMAS" },
+            { 33, "Spectre" },
+            { 34, "Spectre" },
+            { 36, "CZ75x2" },
+            { 38, "CZ75x2" },
+            { 43, "SPAS-12" },
+            { 44, "SPAS-12" },
+            { 45, "HS-10" },
+            { 47, "HS-10" },
+            { 48, "AUG" },
+            { 49, "AUG" },
+            { 51, "Galil" },
+            { 52, "Galil" },
+            { 53, "Commando" },
+            { 54, "Commando" },
+            { 55, "FN FAL" },
+            { 56, "FN FAL" },
+            { 57, "Dragunov" },
+            { 58, "Dragunov" },
+            { 59, "L96A1" },
+            { 60, "L96A1" },
+            { 61, "RPK" },
+            { 62, "RPK" },
+            { 63, "HK21" },
+            { 64, "HK21" },
+            { 65, "M72 LAW" },
+            { 66, "M72 LAW" },
+            { 67, "China Lake" },
+            { 68, "China Lake" },
+            { 69, "Ballistic Knife" },
+            { 70, "Ballistic Knife" },
+            { 71, "Ballistic Knife" },
+            { 72, "Ballistic Knife" },
+            { 73, "Gersh" },
+            { 74, "Ray Gun" },
+            { 75, "Ray Gun" },
+            { 76, "QED" },
+            { 78, "Wavegun" },
+            { 81, "Wavegun" },
+        };
 
         public static Dictionary<int, string> m_NachtDerUntotenWeapons = new Dictionary<int, string>
-                    {
-                        { 5, "Python" },
-                        { 6, "CZ75" },
-                        { 7, "G11" },
-                        { 8, "FAMAS" },
-                        { 9, "Spectre" },
-                        { 11, "CZ75x2" },
-                        { 12, "SPAS-12" },
-                        { 13, "HS-10" },
-                        { 14, "AUG" },
-                        { 15, "Galil" },
-                        { 16, "Commando" },
-                        { 17, "FN FAL" },
-                        { 18, "Dragunov" },
-                        { 19, "L96A1" },
-                        { 20, "RPK" },
-                        { 21, "HK21" },
-                        { 22, "M72 LAW" },
-                        { 23, "China Lake" },
-                        { 25, "Ray Gun" },
-                        { 26, "Crossbow" },
-                        { 27, "Ballistic Knife" },
-                        { 37, "Thundergun" },
-                    };
-
-        public static Dictionary<int, string> m_ShangriLaWeapons = new Dictionary<int, string>
-                    {
-                        { 8, "Python" },
-                        { 9, "Python" },
-                        { 10, "CZ75" },
-                        { 11, "CZ75" },
-                        { 17, "G11" },
-                        { 18, "G11" },
-                        { 19, "FAMAS" },
-                        { 20, "FAMAS" },
-                        { 30, "Spectre" },
-                        { 31, "Spectre" },
-                        { 33, "CZ75x2" },
-                        { 35, "CZ75x2" },
-                        { 40, "SPAS-12" },
-                        { 41, "SPAS-12" },
-                        { 42, "HS-10" },
-                        { 44, "HS-10" },
-                        { 45, "AUG" },
-                        { 46, "AUG" },
-                        { 48, "Galil" },
-                        { 49, "Galil" },
-                        { 50, "Commando" },
-                        { 51, "Commando" },
-                        { 52, "FN FAL" },
-                        { 53, "FN FAL" },
-                        { 54, "Dragunov" },
-                        { 55, "Dragunov" },
-                        { 56, "L96A1" },
-                        { 57, "L96A1" },
-                        { 58, "RPK" },
-                        { 59, "RPK" },
-                        { 60, "HK21" },
-                        { 61, "HK21" },
-                        { 62, "M72 LAW" },
-                        { 63, "M72 LAW" },
-                        { 64, "China Lake" },
-                        { 65, "China Lake" },
-                        { 67, "Ray Gun" },
-                        { 68, "Ray Gun" },
-                        { 69, "31-79 Jgb 215" },
-                        { 70, "31-79 Jgb 215" },
-                        { 71, "Crossbow" },
-                        { 72, "Crossbow" },
-                        { 73, "Ballistic Knife" },
-                        { 74, "Ballistic Knife" },
-                        { 75, "Ballistic Knife" },
-                        { 76, "Ballistic Knife" },
-                    };
+        {
+            { 5, "Python" },
+            { 6, "CZ75" },
+            { 7, "G11" },
+            { 8, "FAMAS" },
+            { 9, "Spectre" },
+            { 11, "CZ75x2" },
+            { 12, "SPAS-12" },
+            { 13, "HS-10" },
+            { 14, "AUG" },
+            { 15, "Galil" },
+            { 16, "Commando" },
+            { 17, "FN FAL" },
+            { 18, "Dragunov" },
+            { 19, "L96A1" },
+            { 20, "RPK" },
+            { 21, "HK21" },
+            { 22, "M72 LAW" },
+            { 23, "China Lake" },
+            { 25, "Ray Gun" },
+            { 26, "Crossbow" },
+            { 27, "Ballistic Knife" },
+            { 37, "Thundergun" },
+        };
 
         public static Dictionary<int, string> m_ShiNoNumaWeapons = new Dictionary<int, string>
-                    {
-                        { 6, "Python" },
-                        { 7, "CZ75" },
-                        { 8, "G11" },
-                        { 9, "FAMAS" },
-                        { 10, "Spectre" },
-                        { 12, "CZ75x2" },
-                        { 13, "SPAS-12" },
-                        { 14, "HS-10" },
-                        { 15, "AUG" },
-                        { 16, "Galil" },
-                        { 17, "Commando" },
-                        { 18, "FN FAL" },
-                        { 19, "Dragunov" },
-                        { 20, "L96A1" },
-                        { 21, "RPK" },
-                        { 22, "HK21" },
-                        { 23, "M72 LAW" },
-                        { 24, "China Lake" },
-                        { 26, "Ray Gun" },
-                        { 27, "Crossbow" },
-                        { 28, "Ballistic Knife" },
-                        { 39, "Wunderwaffe DG-2" },
-                    };
+        {
+            { 6, "Python" },
+            { 7, "CZ75" },
+            { 8, "G11" },
+            { 9, "FAMAS" },
+            { 10, "Spectre" },
+            { 12, "CZ75x2" },
+            { 13, "SPAS-12" },
+            { 14, "HS-10" },
+            { 15, "AUG" },
+            { 16, "Galil" },
+            { 17, "Commando" },
+            { 18, "FN FAL" },
+            { 19, "Dragunov" },
+            { 20, "L96A1" },
+            { 21, "RPK" },
+            { 22, "HK21" },
+            { 23, "M72 LAW" },
+            { 24, "China Lake" },
+            { 26, "Ray Gun" },
+            { 27, "Crossbow" },
+            { 28, "Ballistic Knife" },
+            { 39, "Wunderwaffe DG-2" },
+        };
 
         public static Dictionary<int, string> m_VerrucktWeapons = new Dictionary<int, string>
-                    {
-                        { 5, "Python" },
-                        { 6, "CZ75" },
-                        { 7, "G11" },
-                        { 8, "FAMAS" },
-                        { 9, "Spectre" },
-                        { 11, "CZ75x2" },
-                        { 12, "SPAS-12" },
-                        { 13, "HS-10" },
-                        { 14, "AUG" },
-                        { 15, "Galil" },
-                        { 16, "Commando" },
-                        { 17, "FN FAL" },
-                        { 18, "Dragunov" },
-                        { 19, "L96A1" },
-                        { 20, "RPK" },
-                        { 21, "HK21" },
-                        { 22, "M72 LAW" },
-                        { 23, "China Lake" },
-                        { 25, "Ray Gun" },
-                        { 26, "Crossbow" },
-                        { 27, "Ballistic Knife" },
-                        { 39, "Winter's howl" },
-                    };
+        {
+            { 5, "Python" },
+            { 6, "CZ75" },
+            { 7, "G11" },
+            { 8, "FAMAS" },
+            { 9, "Spectre" },
+            { 11, "CZ75x2" },
+            { 12, "SPAS-12" },
+            { 13, "HS-10" },
+            { 14, "AUG" },
+            { 15, "Galil" },
+            { 16, "Commando" },
+            { 17, "FN FAL" },
+            { 18, "Dragunov" },
+            { 19, "L96A1" },
+            { 20, "RPK" },
+            { 21, "HK21" },
+            { 22, "M72 LAW" },
+            { 23, "China Lake" },
+            { 25, "Ray Gun" },
+            { 26, "Crossbow" },
+            { 27, "Ballistic Knife" },
+            { 39, "Winter's howl" },
+        };
 
-        #endregion
+        public static Dictionary<int, string> m_DerRieseWeapons = new Dictionary<int, string>
+        {
+            { 6, "Python" },
+            { 31, "Python" },
+            { 7, "CZ75" },
+            { 32, "CZ75" },
+            { 8, "G11" },
+            { 33, "G11" },
+            { 9, "FAMAS" },
+            { 34, "FAMAS" },
+            { 10, "Spectre" },
+            { 35, "Spectre" },
+            { 12, "CZ75x2" },
+            { 37, "CZ75x2" },
+            { 13, "SPAS-12" },
+            { 38, "SPAS-12" },
+            { 14, "HS-10" },
+            { 40, "HS-10" },
+            { 15, "AUG" },
+            { 41, "AUG" },
+            { 16, "Galil" },
+            { 43, "Galil" },
+            { 17, "Commando" },
+            { 44, "Commando" },
+            { 18, "FN FAL" },
+            { 45, "FN FAL" },
+            { 19, "Dragunov" },
+            { 46, "Dragunov" },
+            { 20, "L96A1" },
+            { 47, "L96A1" },
+            { 21, "RPK" },
+            { 48, "RPK" },
+            { 22, "HK21" },
+            { 49, "HK21" },
+            { 23, "M72 LAW" },
+            { 50, "M72 LAW" },
+            { 24, "China Lake" },
+            { 51, "China Lake" },
+            { 26, "Crossbow" },
+            { 52, "Crossbow" },
+            { 27, "Ballistic Knife" },
+            { 53, "Ballistic Knife" },
+            { 28, "Ballistic Knife" },
+            { 54, "Ballistic Knife" },
+            { 76, "Ray Gun" },
+            { 77, "Ray Gun" },
+            { 78, "Wunderwaffe DG-2" },
+            { 79, "Wunderwaffe DG-2" },
+        };
 
-        #region Getters / Setters
-        public static Process BlackOpsProcess
+        public static Dictionary<int, string> KinoDerTotenWeapons
         {
             get
             {
-                if (m_BlackOpsProcess != null)
-                {
-                    try
-                    {
-                        DateTime exitTime = m_BlackOpsProcess.ExitTime;
-                        m_BlackOpsProcess = null;
-                    }
-                    catch (Exception)
-                    {
-                    }
-                }
-
-                if (m_BlackOpsProcess == null)
-                {
-                    Process[] processes = Process.GetProcessesByName("BlackOps");
-                    int count = processes.Length;
-
-                    if (count <= 0)
-                    {
-                        processes = Process.GetProcessesByName("BGamerT5");
-                        count = processes.Length;
-                    }
-
-                    if (count <= 0)
-                    {
-                        processes = Process.GetProcessesByName("plutonium-bootstrapper-win32");
-                        count = processes.Length;
-                    }
-
-                    if (m_BlackOpsProcess != null && count <= 0)
-                    {
-                        m_BlackOpsProcess = null;
-                    }
-
-                    if (count > 0)
-                    {
-                        // TODO: allow users to select the game instance
-                        m_BlackOpsProcess = processes[0];
-                    }
-                }
-
-                return m_BlackOpsProcess;
+                return m_KinoDerTotenWeapons;
             }
         }
 
-        public static IntPtr? BlackOpsHandle
+        public static Dictionary<int, string> FiveWeapons
         {
             get
             {
-                if (BlackOpsProcess == null)
-                {
-                    m_ProcessHandle = IntPtr.Zero;
-                }
-                if ((m_ProcessHandle == IntPtr.Zero || m_ProcessHandle == null) && BlackOpsProcess != null)
-                {
-                    m_ProcessHandle = OpenProcess(Constants.C_PROCESS_ALL_ACCESS, false, BlackOpsProcess.Id);
-                }
-
-                return m_ProcessHandle;
+                return m_FiveWeapons;
             }
         }
 
@@ -694,27 +744,11 @@ namespace BoxAverageTracker
             }
         }
 
-        public static Dictionary<int, string> DerRieseWeapons
+        public static Dictionary<int, string> ShangriLaWeapons
         {
             get
             {
-                return m_DerRieseWeapons;
-            }
-        }
-
-        public static Dictionary<int, string> FiveWeapons
-        {
-            get
-            {
-                return m_FiveWeapons;
-            }
-        }
-
-        public static Dictionary<int, string> KinoDerTotenWeapons
-        {
-            get
-            {
-                return m_KinoDerTotenWeapons;
+                return m_ShangriLaWeapons;
             }
         }
 
@@ -734,14 +768,6 @@ namespace BoxAverageTracker
             }
         }
 
-        public static Dictionary<int, string> ShangriLaWeapons
-        {
-            get
-            {
-                return m_ShangriLaWeapons;
-            }
-        }
-
         public static Dictionary<int, string> ShiNoNumaWeapons
         {
             get
@@ -757,22 +783,42 @@ namespace BoxAverageTracker
                 return m_VerrucktWeapons;
             }
         }
+
+        public static Dictionary<int, string> DerRieseWeapons
+        {
+            get
+            {
+                return m_DerRieseWeapons;
+            }
+        }
         #endregion
 
         #region Methods
-        public static int ReadInt(int _Address)
+        public static int ReadInt(int address)
         {
             int bytesRead = 0;
             byte[] buffer = new byte[24];
-            ReadProcessMemory((int)m_ProcessHandle, _Address, buffer, buffer.Length, ref bytesRead);
+            ReadProcessMemory((int)m_ProcessHandle, address, buffer, buffer.Length, ref bytesRead);
             return BitConverter.ToInt32(buffer, 0);
         }
-        public static bool WriteInt(int _Address, int _Value)
+
+        public static string ReadString(int address, int maxLength = 256)
         {
-            int lpNumberOfBytesWritten = 0;
-            byte[] bytes = BitConverter.GetBytes(_Value);
-            WriteProcessMemory((int)m_ProcessHandle, _Address, bytes, 4, ref lpNumberOfBytesWritten);
-            return (lpNumberOfBytesWritten != 0);
+            byte[] buffer = new byte[maxLength];
+            int bytesRead = 0;
+
+            if (!ReadProcessMemory((int)m_ProcessHandle, address, buffer, buffer.Length, ref bytesRead))
+            {
+                return string.Empty;
+            }
+
+            int nullIndex = Array.IndexOf(buffer, (byte)0);
+            if (nullIndex < 0)
+            {
+                nullIndex = bytesRead;
+            }
+
+            return Encoding.ASCII.GetString(buffer, 0, nullIndex);
         }
 
         public static bool IsGameClosed()
@@ -780,6 +826,5 @@ namespace BoxAverageTracker
             return BlackOpsProcess == null || BlackOpsProcess.HasExited || BlackOpsProcess.MainWindowHandle == IntPtr.Zero || BlackOpsHandle == null;
         }
         #endregion
-
     }
 }
