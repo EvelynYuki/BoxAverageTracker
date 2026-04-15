@@ -288,7 +288,6 @@ namespace BoxAverageTracker
                         int timeSinceLastRandom = 0;
 
                         int previousTime = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
-                        int previousMoonTeddy = BlackOpsLibrary.ReadInt(T5_Constants.C_MOONTEDDYBEAR);
 
                         int whitePreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
                         int whitePreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
@@ -319,7 +318,6 @@ namespace BoxAverageTracker
                                 GameConnectedString = string.Empty;
 
                                 int timeCount = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
-                                int moonTeddy = BlackOpsLibrary.ReadInt(T5_Constants.C_MOONTEDDYBEAR);
                                 string mapName = BlackOpsLibrary.ReadString(T5_Constants.C_MAPNAME_ADDRESS);
                                 bool mustReset = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
 
@@ -482,7 +480,6 @@ namespace BoxAverageTracker
                                     greenPreviousDowns = greenDownsCount;
                                     greenPreviousRevives = greenRevivesCount;
 
-                                    previousMoonTeddy = moonTeddy;
                                     timeSinceLastRandom++;
 
                                     UpdateAmmos();

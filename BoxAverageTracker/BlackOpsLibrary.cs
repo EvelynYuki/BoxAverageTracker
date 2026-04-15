@@ -16,7 +16,6 @@ namespace BoxAverageTracker
         public const int C_TIMEADDRESS = 0x01A79870;
         public const int C_MEMEADDRESS = 0x401337;
         public const int C_MAPNAME_ADDRESS = 0x25033E8;
-        public const int C_MOONTEDDYBEAR = 0x0328F674;
 
         #region White Addresses
         public const int C_WHITEPOINTSADDRESS = 0x01C0A6C8;
