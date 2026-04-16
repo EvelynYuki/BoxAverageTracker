@@ -15,6 +15,7 @@ namespace BoxAverageTracker
 {
     public partial class MainWindow : Window
     {
+        #region Properties
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty LastBoxHitsCountProperty = DependencyProperty.Register("LastBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
@@ -190,7 +191,9 @@ namespace BoxAverageTracker
             get => Dispatcher.Invoke(() => (bool)GetValue(SetupFinishedProperty));
             set => Dispatcher.Invoke(() => SetValue(SetupFinishedProperty, value));
         }
+        #endregion
 
+        #region Members
         private Dictionary<string, List<int>> m_WeaponsGotten = new Dictionary<string, List<int>>();
         private Dictionary<string, int> m_WeaponsBoxHits = new Dictionary<string, int>();
         private List<string> m_WeaponsToDisplay = new List<string>();
@@ -211,13 +214,16 @@ namespace BoxAverageTracker
         private List<int> m_BlueTmpInventory = new List<int>();
         private List<int> m_YellowTmpInventory = new List<int>();
         private List<int> m_GreenTmpInventory = new List<int>();
+        #endregion
 
+        // TODO: move to each specific game
         private static readonly HashSet<string> s_SpecialWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
         {
             "Thundergun", "Matrioshka", "Crossbow", "Ballistic Knife", "Scavenger", "VR-11",
             "Wunderwaffe DG-2", "Winter's howl", "Wavegun", "31-79 Jgb 215"
         };
 
+        // TODO: move to each specific game
         private static readonly string[] s_AllWeaponNames = new[]
         {
             "Python", "CZ75", "G11", "FAMAS", "Spectre", "CZ75x2", "SPAS-12", "HS-10", "AUG", "Galil", "Commando",
@@ -251,8 +257,12 @@ namespace BoxAverageTracker
             if (BoxHitsCount > 0 && SetupFinished)
             {
                 System.Windows.Forms.DialogResult dialogResult = System.Windows.Forms.MessageBox.Show(
-                    "You're closing the box hits tracker but it has registered box hits.\nDo you want to save the stats and the game before closing it ?",
-                    "Save & Exit", System.Windows.Forms.MessageBoxButtons.YesNo, System.Windows.Forms.MessageBoxIcon.Question);
+                    "You're closing the box hits tracker but it has registered box hits.\n" +
+                    "Do you want to save the stats and the game before closing it ?",
+                    "Save & Exit",
+                    System.Windows.Forms.MessageBoxButtons.YesNo,
+                    System.Windows.Forms.MessageBoxIcon.Question
+                );
 
                 if (dialogResult == System.Windows.Forms.DialogResult.Yes)
                 {
@@ -261,8 +271,8 @@ namespace BoxAverageTracker
                 }
             }
 
-            BlackOpsLibrary.m_ProcessHandle = null;
-            BlackOpsLibrary.m_BlackOpsProcess = null;
+            BoxTracker.m_ProcessHandle = null;
+            BoxTracker.m_BlackOpsProcess = null;
             GameConnectedString = "Game not connected";
 
             Application.Current?.Shutdown();
@@ -273,235 +283,235 @@ namespace BoxAverageTracker
             ListMaps.ContextMenu = ContextMenu = (ContextMenu)Resources["MainMenu"];
             LoadApplicationConfig();
 
-            await UpdateTracking();
+            await Task.Run(() => UpdateTracking());
         }
 
-        private async Task UpdateTracking()
+        private void UpdateTracking()
         {
-            await Task.Run(() =>
+            while (true)
             {
-                while (true)
+                if (BoxTracker.IsGameClosed())
                 {
-                    if (!BlackOpsLibrary.IsGameClosed())
+                    BoxTracker.m_ProcessHandle = null;
+                    BoxTracker.m_BlackOpsProcess = null;
+                    GameConnectedString = "Game not connected";
+                    Thread.Sleep(1000);
+                    continue;
+                }
+
+                bool boxChoosingWeapon = false;
+                int timeSinceLastBoxChoose = 0;
+
+                int previousTime = BoxTracker.currentGame.TimeCount;
+
+                int prevWhitePoints = BoxTracker.currentGame.WhitePoints;
+                int prevWhiteKills = BoxTracker.currentGame.WhiteKills;
+                int prevWhiteDowns = BoxTracker.currentGame.WhiteDowns;
+                int prevWhiteRevives = BoxTracker.currentGame.WhiteRevives;
+
+                int prevBluePoints = BoxTracker.currentGame.BluePoints;
+                int prevBlueKills = BoxTracker.currentGame.BlueKills;
+                int prevBlueDowns = BoxTracker.currentGame.BlueDowns;
+                int prevBlueRevives = BoxTracker.currentGame.BlueRevives;
+
+                int prevYellowPoints = BoxTracker.currentGame.YellowPoints;
+                int prevYellowKills = BoxTracker.currentGame.YellowKills;
+                int prevYellowDowns = BoxTracker.currentGame.YellowDowns;
+                int prevYellowRevives = BoxTracker.currentGame.YellowRevives;
+
+                int prevGreenPoints = BoxTracker.currentGame.GreenPoints;
+                int prevGreenKills = BoxTracker.currentGame.GreenKills;
+                int prevGreenDowns = BoxTracker.currentGame.GreenDowns;
+                int prevGreenRevives = BoxTracker.currentGame.GreenRevives;
+
+                InitializeInventories();
+
+                while (BoxTracker.m_BlackOpsProcess != null && !BoxTracker.m_BlackOpsProcess.HasExited)
+                {
+                    try
                     {
-                        bool isBoxRandomizing = false;
-                        int timeSinceLastRandom = 0;
+                        GameConnectedString = string.Empty;
 
-                        int previousTime = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
+                        int timeCount = BoxTracker.currentGame.TimeCount;
+                        int mapId = BoxTracker.currentGame.MapId;
+                        bool mustReset = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
 
-                        int whitePreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
-                        int whitePreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
-                        int whitePreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEDOWNSADDRESS);
-                        int whitePreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEREVIVESADDRESS);
-
-                        int bluePreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEPOINTSADDRESS);
-                        int bluePreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEKILLSADDRESS);
-                        int bluePreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEDOWNSADDRESS);
-                        int bluePreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEREVIVESADDRESS);
-
-                        int yellowPreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWPOINTSADDRESS);
-                        int yellowPreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWKILLSADDRESS);
-                        int yellowPreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWDOWNSADDRESS);
-                        int yellowPreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWREVIVESADDRESS);
-
-                        int greenPreviousPoints = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENPOINTSADDRESS);
-                        int greenPreviousKills = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENKILLSADDRESS);
-                        int greenPreviousDowns = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENDOWNSADDRESS);
-                        int greenPreviousRevives = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENREVIVESADDRESS);
-
-                        InitializeInventories();
-
-                        while (BlackOpsLibrary.m_BlackOpsProcess != null && !BlackOpsLibrary.m_BlackOpsProcess.HasExited)
+                        if (mustReset)
                         {
-                            try
-                            {
-                                GameConnectedString = string.Empty;
-
-                                int timeCount = BlackOpsLibrary.ReadInt(T5_Constants.C_TIMEADDRESS);
-                                string mapName = BlackOpsLibrary.ReadString(T5_Constants.C_MAPNAME_ADDRESS);
-                                bool mustReset = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
-
-                                if (mustReset)
-                                {
-                                    UpdateSelectedMap(mapName);
-                                    RefreshWeaponAverages();
-                                    ResetTracking();
-                                }
-                                else if (timeCount != previousTime && mapName != "frontend")
-                                {
-                                    int whitePointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEPOINTSADDRESS);
-                                    int whiteKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEKILLSADDRESS);
-                                    int whiteDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEDOWNSADDRESS);
-                                    int whiteRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_WHITEREVIVESADDRESS);
-
-                                    int bluePointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEPOINTSADDRESS);
-                                    int blueKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEKILLSADDRESS);
-                                    int blueDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEDOWNSADDRESS);
-                                    int blueRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_BLUEREVIVESADDRESS);
-
-                                    int yellowPointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWPOINTSADDRESS);
-                                    int yellowKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWKILLSADDRESS);
-                                    int yellowDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWDOWNSADDRESS);
-                                    int yellowRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_YELLOWREVIVESADDRESS);
-
-                                    int greenPointsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENPOINTSADDRESS);
-                                    int greenKillsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENKILLSADDRESS);
-                                    int greenDownsCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENDOWNSADDRESS);
-                                    int greenRevivesCount = BlackOpsLibrary.ReadInt(T5_Constants.C_GREENREVIVESADDRESS);
-
-                                    bool mustUpdate = false;
-
-                                    bool whiteHasHit = HasHitBox(whitePreviousPoints, whitePointsCount, whitePreviousKills, whiteKillsCount, whitePreviousDowns, whiteDownsCount);
-                                    bool blueHasHit = HasHitBox(bluePreviousPoints, bluePointsCount, bluePreviousKills, blueKillsCount, bluePreviousDowns, blueDownsCount);
-                                    bool yellowHasHit = HasHitBox(yellowPreviousPoints, yellowPointsCount, yellowPreviousKills, yellowKillsCount, yellowPreviousDowns, yellowDownsCount);
-                                    bool greenHasHit = HasHitBox(greenPreviousPoints, greenPointsCount, greenPreviousKills, greenKillsCount, greenPreviousDowns, greenDownsCount);
-
-                                    bool inventoryHasChanged = HasWhiteInventoryChanged() || HasBlueInventoryChanged() || HasYellowInventoryChanged() || HasGreenInventoryChanged();
-                                    bool ammoBought = HasWhiteBoughtAmmo() || HasBlueBoughtAmmo() || HasYellowBoughtAmmo() || HasGreenBoughtAmmo();
-
-                                    if (ammoBought) UpdateAmmos();
-
-                                    if (whiteHasHit || blueHasHit || yellowHasHit || greenHasHit)
-                                    {
-                                        if (!inventoryHasChanged && !ammoBought)
-                                        {
-                                            SetBoxHits(GetBoxHits() + 1);
-                                            SetCurrentBoxHits(GetCurrentBoxHits() + 1);
-
-                                            isBoxRandomizing = true;
-                                            timeSinceLastRandom = 0;
-
-                                            m_WhiteTmpInventory = new List<int>(m_WhiteInventory);
-                                            m_BlueTmpInventory = new List<int>(m_BlueInventory);
-                                            m_YellowTmpInventory = new List<int>(m_YellowInventory);
-                                            m_GreenTmpInventory = new List<int>(m_GreenInventory);
-
-                                            if (SetupFinished)
-                                            {
-                                                AddBoxHitForEachWeapon(whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
-
-                                                if (!PlayersHaveAllTradingWeapons())
-                                                {
-                                                    SetCurrentTradeHits(GetCurrentTradeHits() + 1);
-                                                }
-                                            }
-                                        }
-
-                                        mustUpdate = true;
-                                    }
-
-                                    bool whiteGotTeddy = HasGottenTeddyBear(whitePreviousPoints, whitePointsCount, whitePreviousKills, whiteKillsCount, whitePreviousRevives, whiteRevivesCount);
-                                    bool blueGotTeddy = HasGottenTeddyBear(bluePreviousPoints, bluePointsCount, bluePreviousKills, blueKillsCount, bluePreviousRevives, blueRevivesCount);
-                                    bool yellowGotTeddy = HasGottenTeddyBear(yellowPreviousPoints, yellowPointsCount, yellowPreviousKills, yellowKillsCount, yellowPreviousRevives, yellowRevivesCount);
-                                    bool greenGotTeddy = HasGottenTeddyBear(greenPreviousPoints, greenPointsCount, greenPreviousKills, greenKillsCount, greenPreviousRevives, greenRevivesCount);
-
-                                    if (whiteGotTeddy || blueGotTeddy || yellowGotTeddy || greenGotTeddy)
-                                    {
-                                        if (!m_WeaponsToNotCount.Any(x => x == "Teddy bear"))
-                                        {
-                                            if (SetupFinished)
-                                            {
-                                                m_WeaponsGotten["Teddy bear"].Add(GetBoxHits());
-                                                mustUpdate = true;
-                                            }
-
-                                            SetLastBoxHits(GetCurrentBoxHits());
-                                            SetCurrentBoxHits(0);
-                                        }
-                                    }
-
-                                    if (inventoryHasChanged)
-                                    {
-                                        if (SetupFinished)
-                                        {
-                                            UpdateChangedWeapon();
-                                            mustUpdate = true;
-                                        }
-                                        UpdateInventories();
-                                    }
-
-                                    if (isBoxRandomizing && timeSinceLastRandom >= 70)
-                                    {
-                                        isBoxRandomizing = false;
-                                        if (SetupFinished)
-                                        {
-                                            foreach (var diff in m_WhiteTmpInventory.Where(p => !m_WhiteInventory.Contains(p)))
-                                            {
-                                                AddBoxHitForSpecificWeapon(diff);
-                                                mustUpdate = true;
-                                            }
-
-                                            foreach (var diff in m_BlueTmpInventory.Where(p => !m_BlueInventory.Contains(p)))
-                                            {
-                                                AddBoxHitForSpecificWeapon(diff);
-                                                mustUpdate = true;
-                                            }
-
-                                            foreach (var diff in m_YellowTmpInventory.Where(p => !m_YellowInventory.Contains(p)))
-                                            {
-                                                AddBoxHitForSpecificWeapon(diff);
-                                                mustUpdate = true;
-                                            }
-
-                                            foreach (var diff in m_GreenTmpInventory.Where(p => !m_GreenInventory.Contains(p)))
-                                            {
-                                                AddBoxHitForSpecificWeapon(diff);
-                                                mustUpdate = true;
-                                            }
-                                        }
-
-                                        WeaponAverages = new ObservableCollection<KeyValuePair<string, float>>(WeaponAverages.ToList());
-                                    }
-
-                                    if (mustUpdate)
-                                    {
-                                        RefreshWeaponAverages();
-                                    }
-
-                                    previousTime = timeCount;
-
-                                    whitePreviousPoints = whitePointsCount;
-                                    whitePreviousKills = whiteKillsCount;
-                                    whitePreviousDowns = whiteDownsCount;
-                                    whitePreviousRevives = whiteRevivesCount;
-
-                                    bluePreviousPoints = bluePointsCount;
-                                    bluePreviousKills = blueKillsCount;
-                                    bluePreviousDowns = blueDownsCount;
-                                    bluePreviousRevives = blueRevivesCount;
-
-                                    yellowPreviousPoints = yellowPointsCount;
-                                    yellowPreviousKills = yellowKillsCount;
-                                    yellowPreviousDowns = yellowDownsCount;
-                                    yellowPreviousRevives = yellowRevivesCount;
-
-                                    greenPreviousPoints = greenPointsCount;
-                                    greenPreviousKills = greenKillsCount;
-                                    greenPreviousDowns = greenDownsCount;
-                                    greenPreviousRevives = greenRevivesCount;
-
-                                    timeSinceLastRandom++;
-
-                                    UpdateAmmos();
-                                }
-
-                                Thread.Sleep(50);
-                            }
-                            catch (Exception)
-                            {
-                                break;
-                            }
+                            UpdateSelectedMap(mapId);
+                            RefreshWeaponAverages();
+                            ResetTracking();
                         }
+                        else if (timeCount != previousTime && mapId != 5)
+                        {
+                            int whitePoints = BoxTracker.currentGame.WhitePoints;
+                            int whiteKills = BoxTracker.currentGame.WhiteKills;
+                            int whiteDowns = BoxTracker.currentGame.WhiteDowns;
+                            int whiteRevives = BoxTracker.currentGame.WhiteRevives;
+
+                            int bluePoints = BoxTracker.currentGame.BluePoints;
+                            int blueKills = BoxTracker.currentGame.BlueKills;
+                            int blueDowns = BoxTracker.currentGame.BlueDowns;
+                            int blueRevives = BoxTracker.currentGame.BlueRevives;
+
+                            int yellowPoints = BoxTracker.currentGame.YellowPoints;
+                            int yellowKills = BoxTracker.currentGame.YellowKills;
+                            int yellowDowns = BoxTracker.currentGame.YellowDowns;
+                            int yellowRevives = BoxTracker.currentGame.YellowRevives;
+
+                            int greenPoints = BoxTracker.currentGame.GreenPoints;
+                            int greenKills = BoxTracker.currentGame.GreenKills;
+                            int greenDowns = BoxTracker.currentGame.GreenDowns;
+                            int greenRevives = BoxTracker.currentGame.GreenRevives;
+
+                            bool whiteHasHit = HasHitBox(prevWhitePoints, whitePoints, prevWhiteKills, whiteKills, prevWhiteDowns, whiteDowns);
+                            bool blueHasHit = HasHitBox(prevBluePoints, bluePoints, prevBlueKills, blueKills, prevBlueDowns, blueDowns);
+                            bool yellowHasHit = HasHitBox(prevYellowPoints, yellowPoints, prevYellowKills, yellowKills, prevYellowDowns, yellowDowns);
+                            bool greenHasHit = HasHitBox(prevGreenPoints, greenPoints, prevGreenKills, greenKills, prevGreenDowns, greenDowns);
+                                   
+                            bool boxWasHit = whiteHasHit || blueHasHit || yellowHasHit || greenHasHit;
+                            bool inventoryHasChanged = HasWhiteInventoryChanged() || HasBlueInventoryChanged() || HasYellowInventoryChanged() || HasGreenInventoryChanged();
+                            bool ammoBought = HasWhiteBoughtAmmo() || HasBlueBoughtAmmo() || HasYellowBoughtAmmo() || HasGreenBoughtAmmo();
+                            bool refreshAverages = false;
+
+                            if (ammoBought)
+                            {
+                                UpdateAmmos();
+                            }
+
+                            // box got hit
+                            if (boxWasHit)
+                            {
+                                if (!inventoryHasChanged && !ammoBought)
+                                {
+                                    SetBoxHits(GetBoxHits() + 1);
+                                    SetCurrentBoxHits(GetCurrentBoxHits() + 1);
+
+                                    boxChoosingWeapon = true;
+                                    timeSinceLastBoxChoose = 0;
+
+                                    m_WhiteTmpInventory = new List<int>(m_WhiteInventory);
+                                    m_BlueTmpInventory = new List<int>(m_BlueInventory);
+                                    m_YellowTmpInventory = new List<int>(m_YellowInventory);
+                                    m_GreenTmpInventory = new List<int>(m_GreenInventory);
+
+                                    if (SetupFinished)
+                                    {
+                                        AddBoxHitForEachWeapon(whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
+
+                                        if (!PlayersHaveAllTradingWeapons())
+                                        {
+                                            SetCurrentTradeHits(GetCurrentTradeHits() + 1);
+                                        }
+                                    }
+                                }
+
+                                refreshAverages = true;
+                            }
+
+                            bool whiteGotTeddy = HasGottenTeddyBear(prevWhitePoints, whitePoints, prevWhiteKills, whiteKills, prevWhiteRevives, whiteRevives);
+                            bool blueGotTeddy = HasGottenTeddyBear(prevBluePoints, bluePoints, prevBlueKills, blueKills, prevBlueRevives, blueRevives);
+                            bool yellowGotTeddy = HasGottenTeddyBear(prevYellowPoints, yellowPoints, prevYellowKills, yellowKills, prevYellowRevives, yellowRevives);
+                            bool greenGotTeddy = HasGottenTeddyBear(prevGreenPoints, greenPoints, prevGreenKills, greenKills, prevGreenRevives, greenRevives);
+
+                            if (whiteGotTeddy || blueGotTeddy || yellowGotTeddy || greenGotTeddy)
+                            {
+                                if (!m_WeaponsToNotCount.Any(x => x == "Teddy bear"))
+                                {
+                                    if (SetupFinished)
+                                    {
+                                        m_WeaponsGotten["Teddy bear"].Add(GetBoxHits());
+                                        refreshAverages = true;
+                                    }
+
+                                    SetLastBoxHits(GetCurrentBoxHits());
+                                    SetCurrentBoxHits(0);
+                                }
+                            }
+
+                            if (inventoryHasChanged)
+                            {
+                                if (SetupFinished)
+                                {
+                                    UpdateChangedWeapon();
+                                    refreshAverages = true;
+                                }
+                                UpdateInventories();
+                            }
+
+                            if (boxChoosingWeapon && timeSinceLastBoxChoose >= 70)
+                            {
+                                boxChoosingWeapon = false;
+
+                                if (SetupFinished)
+                                {
+                                    foreach (var diff in m_WhiteTmpInventory.Where(p => !m_WhiteInventory.Contains(p)))
+                                    {
+                                        AddBoxHitForSpecificWeapon(diff);
+                                        refreshAverages = true;
+                                    }
+
+                                    foreach (var diff in m_BlueTmpInventory.Where(p => !m_BlueInventory.Contains(p)))
+                                    {
+                                        AddBoxHitForSpecificWeapon(diff);
+                                        refreshAverages = true;
+                                    }
+
+                                    foreach (var diff in m_YellowTmpInventory.Where(p => !m_YellowInventory.Contains(p)))
+                                    {
+                                        AddBoxHitForSpecificWeapon(diff);
+                                        refreshAverages = true;
+                                    }
+
+                                    foreach (var diff in m_GreenTmpInventory.Where(p => !m_GreenInventory.Contains(p)))
+                                    {
+                                        AddBoxHitForSpecificWeapon(diff);
+                                        refreshAverages = true;
+                                    }
+                                }
+
+                                WeaponAverages = new ObservableCollection<KeyValuePair<string, float>>(WeaponAverages.ToList());
+                            }
+
+                            if (refreshAverages)
+                            {
+                                RefreshWeaponAverages();
+                            }
+
+                            previousTime = timeCount;
+                            timeSinceLastBoxChoose++;
+
+                            prevWhitePoints = whitePoints;
+                            prevWhiteKills = whiteKills;
+                            prevWhiteDowns = whiteDowns;
+                            prevWhiteRevives = whiteRevives;
+
+                            prevBluePoints = bluePoints;
+                            prevBlueKills = blueKills;
+                            prevBlueDowns = blueDowns;
+                            prevBlueRevives = blueRevives;
+
+                            prevYellowPoints = yellowPoints;
+                            prevYellowKills = yellowKills;
+                            prevYellowDowns = yellowDowns;
+                            prevYellowRevives = yellowRevives;
+
+                            prevGreenPoints = greenPoints;
+                            prevGreenKills = greenKills;
+                            prevGreenDowns = greenDowns;
+                            prevGreenRevives = greenRevives;
+
+                            UpdateAmmos();
+                        }
+
+                        Thread.Sleep(50);
                     }
-                    else
+                    catch (Exception)
                     {
-                        BlackOpsLibrary.m_ProcessHandle = null;
-                        BlackOpsLibrary.m_BlackOpsProcess = null;
-                        GameConnectedString = "Game not connected";
-                        Thread.Sleep(1000);
+                        break;
                     }
                 }
-            });
+            }
         }
 
         private void ResetTracking()
@@ -522,152 +532,42 @@ namespace BoxAverageTracker
             WeaponAverages = new ObservableCollection<KeyValuePair<string, float>>(WeaponAverages.Select(kv => new KeyValuePair<string, float>(kv.Key, 0f)));
         }
 
-        private void UpdateSelectedMap(string mapId)
+        private void UpdateSelectedMap(int mapId)
         {
-            switch (mapId)
+            MapData mapData = BoxTracker.GetMapDataById(mapId);
+            if (mapData == null)
             {
-                case "zombie_cod5_prototype":
-                    if (SelectedMap != "Nacht Der Untoten")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Nacht Der Untoten");
-                        if (AutoDisplay) m_WeaponsToDisplay.Add("Thundergun");
-                        m_WeaponsBeingTraded.Add("Thundergun");
-                    }
-                    break;
-                case "frontend":
-                    m_WeaponsToDisplay = new List<string>();
-                    SetSelectedMap("MainMenu");
-                    break;
-                case "zombie_theater":
-                    if (SelectedMap != "Kino der Toten")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Kino der Toten");
-                        if (AutoDisplay) m_WeaponsToDisplay.Add("Thundergun");
-                        m_WeaponsBeingTraded.Add("Thundergun");
-                    }
-                    break;
-                case "zombie_cod5_asylum":
-                    if (SelectedMap != "Verruckt")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Verruckt");
-                        if (AutoDisplay) { m_WeaponsToDisplay.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" }); }
-                        m_WeaponsBeingTraded.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" });
-                    }
-                    break;
-                case "zombie_pentagon":
-                    if (SelectedMap != "Five")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Five");
-                        if (AutoDisplay) { m_WeaponsToDisplay.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" }); }
-                        m_WeaponsBeingTraded.AddRange(new[] { "Ray Gun", "Winter's howl", "M72 LAW" });
-                    }
-                    break;
-                case "zombie_coast":
-                    if (SelectedMap != "Call of the Dead")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Call of the Dead");
-                        if (AutoDisplay) { m_WeaponsToDisplay.AddRange(new[] { "VR-11", "Scavenger", "Ray Gun", "M72 LAW", "Crossbow" }); }
-                        m_WeaponsBeingTraded.AddRange(new[] { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" });
-                    }
-                    break;
-                case "zombie_cod5_factory":
-                    if (SelectedMap != "Der Riese")
-                    {
-                        SetSelectedMap("Der Riese");
-                        if (AutoDisplay) m_WeaponsToDisplay.Add("Wunderwaffe DG-2");
-                        m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
-                    }
-                    break;
-                case "zombie_cod5_sumpf":
-                    if (SelectedMap != "Shi No Numa")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Shi No Numa");
-                        if (AutoDisplay) m_WeaponsToDisplay.Add("Wunderwaffe DG-2");
-                        m_WeaponsBeingTraded.Add("Wunderwaffe DG-2");
-                    }
-                    break;
-                case "zombie_temple":
-                    if (SelectedMap != "Shangri-la")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Shangri-la");
-                        if (AutoDisplay) m_WeaponsToDisplay.Add("31-79 Jgb 215");
-                        m_WeaponsBeingTraded.Add("31-79 Jgb 215");
-                    }
-                    break;
-                case "zombie_moon":
-                    if (SelectedMap != "Moon")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Moon");
-                        if (AutoDisplay) m_WeaponsToDisplay.AddRange(new[] { "Wavegun", "Gersh", "QED" });
-                        m_WeaponsBeingTraded.AddRange(new[] { "Gersh", "QED" });
-                    }
-                    break;
-                case "zombie_cosmodrome":
-                    if (SelectedMap != "Ascension")
-                    {
-                        m_WeaponsToDisplay = new List<string>();
-                        SetSelectedMap("Ascension");
-                        if (AutoDisplay) m_WeaponsToDisplay.AddRange(new[] { "Thundergun", "Gersh" });
-                        m_WeaponsBeingTraded.Add("Thundergun");
-                    }
-                    break;
-                default:
-                    break;
+                SetSelectedMap("Main Menu");
+                m_WeaponsToDisplay = new List<string>();
+                m_WeaponsBeingTraded = new List<string>();
+                return;
+            }
+
+            string mapName = mapData.MapName;
+            if (SelectedMap != mapName)
+            {
+                SetSelectedMap(mapName);
+                m_WeaponsToDisplay = new List<string>();
+                m_WeaponsBeingTraded = mapData.WeaponsBeingTraded;
+
+                if (AutoDisplay)
+                {
+                    m_WeaponsToDisplay = mapData.AutoDisplayWeapons;
+                }
             }
         }
 
         private void InitializeInventories()
         {
-            m_WhiteInventory = ReadInts(
-                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
-                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
-                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
+            m_WhiteInventory = BoxTracker.currentGame.WhiteInventory;
+            m_BlueInventory = BoxTracker.currentGame.BlueInventory;
+            m_YellowInventory = BoxTracker.currentGame.YellowInventory;
+            m_GreenInventory = BoxTracker.currentGame.GreenInventory;
 
-            m_BlueInventory = ReadInts(
-                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
-                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
-                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
-
-            m_YellowInventory = ReadInts(
-                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
-                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
-                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
-
-            m_GreenInventory = ReadInts(
-                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
-                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
-                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
-
-            m_WhiteAmmos = ReadInts(
-                T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
-                T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
-
-            m_BlueAmmos = ReadInts(
-                T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
-                T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
-
-            m_YellowAmmos = ReadInts(
-                T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
-                T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
-
-            m_GreenAmmos = ReadInts(
-                T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
-                T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
-        }
-
-        private List<int> ReadInts(params int[] addresses)
-        {
-            var list = new List<int>(addresses.Length);
-            foreach (var addr in addresses) list.Add(BlackOpsLibrary.ReadInt(addr));
-            return list;
+            m_WhiteAmmos = BoxTracker.currentGame.WhiteAmmos;
+            m_BlueAmmos = BoxTracker.currentGame.BlueAmmos;
+            m_YellowAmmos = BoxTracker.currentGame.YellowAmmos;
+            m_GreenAmmos = BoxTracker.currentGame.GreenAmmos;
         }
 
         private void AddBoxHitForSpecificWeapon(int weaponKey)
@@ -763,77 +663,100 @@ namespace BoxAverageTracker
             }
         }
 
-        private bool HasInventoryChanged(List<int> inventory, params int[] addresses)
+        private bool HasWhiteInventoryChanged()
         {
-            for (int i = 0; i < addresses.Length; i++)
+            var inventory = BoxTracker.currentGame.WhiteInventory;
+            for (int i = 0; i < inventory.Count(); i++)
             {
-                if (inventory[i] != BlackOpsLibrary.ReadInt(addresses[i])) return true;
+                if (m_WhiteInventory[i] != inventory[i]) return true;
             }
+
             return false;
         }
 
-        private bool HasWhiteInventoryChanged() => HasInventoryChanged(m_WhiteInventory,
-            T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
-            T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
-            T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
-
-        private bool HasBlueInventoryChanged() => HasInventoryChanged(m_BlueInventory,
-            T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
-            T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
-            T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
-
-        private bool HasYellowInventoryChanged() => HasInventoryChanged(m_YellowInventory,
-            T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
-            T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
-            T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
-
-        private bool HasGreenInventoryChanged() => HasInventoryChanged(m_GreenInventory,
-            T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
-            T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
-            T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
-
-        private bool HasAmmoBought(List<int> ammos, params int[] addresses)
+        private bool HasBlueInventoryChanged()
         {
-            for (int i = 0; i < addresses.Length; i++)
+            var inventory = BoxTracker.currentGame.BlueInventory;
+            for (int i = 0; i < inventory.Count(); i++)
             {
-                if (ammos[i] < BlackOpsLibrary.ReadInt(addresses[i])) return true;
+                if (m_BlueInventory[i] != inventory[i]) return true;
             }
+
             return false;
         }
 
-        private bool HasWhiteBoughtAmmo() => HasAmmoBought(m_WhiteAmmos,
-            T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
-            T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
+        private bool HasYellowInventoryChanged()
+        {
+            var inventory = BoxTracker.currentGame.YellowInventory;
+            for (int i = 0; i < inventory.Count(); i++)
+            {
+                if (m_YellowInventory[i] != inventory[i]) return true;
+            }
 
-        private bool HasBlueBoughtAmmo() => HasAmmoBought(m_BlueAmmos,
-            T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
-            T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
+            return false;
+        }
 
-        private bool HasYellowBoughtAmmo() => HasAmmoBought(m_YellowAmmos,
-            T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
-            T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
+        private bool HasGreenInventoryChanged()
+        {
+            var inventory = BoxTracker.currentGame.GreenInventory;
+            for (int i = 0; i < inventory.Count(); i++)
+            {
+                if (m_GreenInventory[i] != inventory[i]) return true;
+            }
 
-        private bool HasGreenBoughtAmmo() => HasAmmoBought(m_GreenAmmos,
-            T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
-            T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
+            return false;
+        }
+
+        private bool HasWhiteBoughtAmmo()
+        {
+            var ammos = BoxTracker.currentGame.WhiteAmmos;
+            for (int i = 0; i < ammos.Count(); i++)
+            {
+                if (m_WhiteAmmos[i] < ammos[i]) return true;
+            }
+
+            return false;
+        }
+
+        private bool HasBlueBoughtAmmo()
+        {
+            var ammos = BoxTracker.currentGame.BlueAmmos;
+            for (int i = 0; i < ammos.Count(); i++)
+            {
+                if (m_BlueAmmos[i] < ammos[i]) return true;
+            }
+
+            return false;
+        }
+
+        private bool HasYellowBoughtAmmo()
+        {
+            var ammos = BoxTracker.currentGame.YellowAmmos;
+            for (int i = 0; i < ammos.Count(); i++)
+            {
+                if (m_YellowAmmos[i] < ammos[i]) return true;
+            }
+
+            return false;
+        }
+
+        private bool HasGreenBoughtAmmo()
+        {
+            var ammos = BoxTracker.currentGame.GreenAmmos;
+            for (int i = 0; i < ammos.Count(); i++)
+            {
+                if (m_GreenAmmos[i] < ammos[i]) return true;
+            }
+
+            return false;
+        }
 
         private void UpdateAmmos()
         {
-            m_WhiteAmmos = ReadInts(
-                T5_Constants.C_WHITEAMMOSSLOT1, T5_Constants.C_WHITEAMMOSSLOT2, T5_Constants.C_WHITEAMMOSSLOT3,
-                T5_Constants.C_WHITEAMMOSSLOT1_2, T5_Constants.C_WHITEAMMOSSLOT2_2, T5_Constants.C_WHITEAMMOSSLOT3_2);
-
-            m_BlueAmmos = ReadInts(
-                T5_Constants.C_BLUEAMMOSSLOT1, T5_Constants.C_BLUEAMMOSSLOT2, T5_Constants.C_BLUEAMMOSSLOT3,
-                T5_Constants.C_BLUEAMMOSSLOT1_2, T5_Constants.C_BLUEAMMOSSLOT2_2, T5_Constants.C_BLUEAMMOSSLOT3_2);
-
-            m_YellowAmmos = ReadInts(
-                T5_Constants.C_YELLOWAMMOSSLOT1, T5_Constants.C_YELLOWAMMOSSLOT2, T5_Constants.C_YELLOWAMMOSSLOT3,
-                T5_Constants.C_YELLOWAMMOSSLOT1_2, T5_Constants.C_YELLOWAMMOSSLOT2_2, T5_Constants.C_YELLOWAMMOSSLOT3_2);
-
-            m_GreenAmmos = ReadInts(
-                T5_Constants.C_GREENAMMOSSLOT1, T5_Constants.C_GREENAMMOSSLOT2, T5_Constants.C_GREENAMMOSSLOT3,
-                T5_Constants.C_GREENAMMOSSLOT1_2, T5_Constants.C_GREENAMMOSSLOT2_2, T5_Constants.C_GREENAMMOSSLOT3_2);
+            m_WhiteAmmos = BoxTracker.currentGame.WhiteAmmos;
+            m_BlueAmmos = BoxTracker.currentGame.BlueAmmos;
+            m_YellowAmmos = BoxTracker.currentGame.YellowAmmos;
+            m_GreenAmmos = BoxTracker.currentGame.GreenAmmos;
         }
 
         private void UpdateChangedWeapon()
@@ -844,7 +767,8 @@ namespace BoxAverageTracker
             var dict = GetWeaponsDictionary();
             if (dict != null && dict.ContainsKey(changedWeaponId))
             {
-                var papSet = GetPapSetForSelectedMap();
+                int mapId = BoxTracker.currentGame.MapId;
+                var papSet = BoxTracker.GetMapDataById(mapId).UpgradedWeaponIds;
                 bool isPap = papSet != null && papSet.Contains(changedWeaponId);
 
                 if (!isPap)
@@ -868,55 +792,31 @@ namespace BoxAverageTracker
 
         private int GetChangedWeaponId()
         {
-            var whiteSlots = new[]
+            var whiteSlots = BoxTracker.currentGame.WhiteInventory;
+            for (int i = 0; i < whiteSlots.Count(); i++)
             {
-                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
-                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
-                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9
-            };
-
-            var blueSlots = new[]
-            {
-                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
-                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
-                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9
-            };
-
-            var yellowSlots = new[]
-            {
-                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
-                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
-                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9
-            };
-
-            var greenSlots = new[]
-            {
-                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
-                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
-                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9
-            };
-
-            for (int i = 0; i < whiteSlots.Length; i++)
-            {
-                int read = BlackOpsLibrary.ReadInt(whiteSlots[i]);
+                int read = BoxTracker.ReadInt(whiteSlots[i]);
                 if (m_WhiteInventory[i] != read) return read;
             }
 
-            for (int i = 0; i < blueSlots.Length; i++)
+            var blueSlots = BoxTracker.currentGame.BlueInventory;
+            for (int i = 0; i < blueSlots.Count(); i++)
             {
-                int read = BlackOpsLibrary.ReadInt(blueSlots[i]);
+                int read = BoxTracker.ReadInt(blueSlots[i]);
                 if (m_BlueInventory[i] != read) return read;
             }
 
-            for (int i = 0; i < yellowSlots.Length; i++)
+            var yellowSlots = BoxTracker.currentGame.YellowInventory;
+            for (int i = 0; i < yellowSlots.Count(); i++)
             {
-                int read = BlackOpsLibrary.ReadInt(yellowSlots[i]);
+                int read = BoxTracker.ReadInt(yellowSlots[i]);
                 if (m_YellowInventory[i] != read) return read;
             }
 
-            for (int i = 0; i < greenSlots.Length; i++)
+            var greenSlots = BoxTracker.currentGame.GreenInventory;
+            for (int i = 0; i < greenSlots.Count(); i++)
             {
-                int read = BlackOpsLibrary.ReadInt(greenSlots[i]);
+                int read = BoxTracker.ReadInt(greenSlots[i]);
                 if (m_GreenInventory[i] != read) return read;
             }
 
@@ -925,29 +825,58 @@ namespace BoxAverageTracker
 
         private void UpdateInventories()
         {
-            var white = ReadInts(
-                T5_Constants.C_WHITEWEAPONSLOT1, T5_Constants.C_WHITEWEAPONSLOT2, T5_Constants.C_WHITEWEAPONSLOT3,
-                T5_Constants.C_WHITEWEAPONSLOT4, T5_Constants.C_WHITEWEAPONSLOT5, T5_Constants.C_WHITEWEAPONSLOT6,
-                T5_Constants.C_WHITEWEAPONSLOT7, T5_Constants.C_WHITEWEAPONSLOT8, T5_Constants.C_WHITEWEAPONSLOT9);
-            m_WhiteInventory = white;
+            m_WhiteInventory = BoxTracker.currentGame.WhiteInventory;
+            m_BlueInventory = BoxTracker.currentGame.BlueInventory;
+            m_YellowInventory = BoxTracker.currentGame.YellowInventory;
+            m_GreenInventory = BoxTracker.currentGame.GreenInventory;
+        }
 
-            var blue = ReadInts(
-                T5_Constants.C_BLUEWEAPONSLOT1, T5_Constants.C_BLUEWEAPONSLOT2, T5_Constants.C_BLUEWEAPONSLOT3,
-                T5_Constants.C_BLUEWEAPONSLOT4, T5_Constants.C_BLUEWEAPONSLOT5, T5_Constants.C_BLUEWEAPONSLOT6,
-                T5_Constants.C_BLUEWEAPONSLOT7, T5_Constants.C_BLUEWEAPONSLOT8, T5_Constants.C_BLUEWEAPONSLOT9);
-            m_BlueInventory = blue;
+        private Dictionary<int, string> GetWeaponsDictionary()
+        {
+            var mapData = BoxTracker.GetMapDataByName(SelectedMap);
+            bool valid = mapData != null;
+            return valid ? mapData.WeaponTable : null;
+        }
 
-            var yellow = ReadInts(
-                T5_Constants.C_YELLOWWEAPONSLOT1, T5_Constants.C_YELLOWWEAPONSLOT2, T5_Constants.C_YELLOWWEAPONSLOT3,
-                T5_Constants.C_YELLOWWEAPONSLOT4, T5_Constants.C_YELLOWWEAPONSLOT5, T5_Constants.C_YELLOWWEAPONSLOT6,
-                T5_Constants.C_YELLOWWEAPONSLOT7, T5_Constants.C_YELLOWWEAPONSLOT8, T5_Constants.C_YELLOWWEAPONSLOT9);
-            m_YellowInventory = yellow;
+        private bool PlayersHaveAllTradingWeapons()
+        {
+            if (m_WeaponsBeingTraded == null || m_WeaponsBeingTraded.Count == 0) return true;
 
-            var green = ReadInts(
-                T5_Constants.C_GREENWEAPONSLOT1, T5_Constants.C_GREENWEAPONSLOT2, T5_Constants.C_GREENWEAPONSLOT3,
-                T5_Constants.C_GREENWEAPONSLOT4, T5_Constants.C_GREENWEAPONSLOT5, T5_Constants.C_GREENWEAPONSLOT6,
-                T5_Constants.C_GREENWEAPONSLOT7, T5_Constants.C_GREENWEAPONSLOT8, T5_Constants.C_GREENWEAPONSLOT9);
-            m_GreenInventory = green;
+            var dict = GetWeaponsDictionary();
+            if (dict == null) return false;
+
+            foreach (var weaponName in m_WeaponsBeingTraded)
+            {
+                var idsForWeapon = dict.Where(kv => string.Equals(kv.Value, weaponName, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList();
+                if (!idsForWeapon.Any())
+                {
+                    return false;
+                }
+
+                bool present = idsForWeapon.Any(id =>
+                    m_WhiteInventory.Contains(id) ||
+                    m_BlueInventory.Contains(id) ||
+                    m_YellowInventory.Contains(id) ||
+                    m_GreenInventory.Contains(id));
+
+                if (!present) return false;
+            }
+
+            return true;
+        }
+
+        private void RefreshWeaponAverages()
+        {
+            var weaponAverages = new ObservableCollection<KeyValuePair<string, float>>();
+
+            foreach (var wtd in m_WeaponsToDisplay)
+            {
+                float divider = m_WeaponsGotten.ContainsKey(wtd) && m_WeaponsGotten[wtd].Count > 0 ? m_WeaponsGotten[wtd].Count : 1;
+                float avg = m_WeaponsBoxHits.ContainsKey(wtd) ? ((float)m_WeaponsBoxHits[wtd]) / divider : 0f;
+                weaponAverages.Add(new KeyValuePair<string, float>(wtd, avg));
+            }
+
+            WeaponAverages = weaponAverages;
         }
 
         private int GetBoxHits()
@@ -974,16 +903,6 @@ namespace BoxAverageTracker
             if (e.ChangedButton == MouseButton.Left) DragMove();
         }
 
-        private void RightClick_Ascension(object sender, RoutedEventArgs e) => SetSelectedMap("Ascension");
-        private void RightClick_CallOfTheDead(object sender, RoutedEventArgs e) => SetSelectedMap("Call of the Dead");
-        private void RightClick_DerRiese(object sender, RoutedEventArgs e) => SetSelectedMap("Der Riese");
-        private void RightClick_Five(object sender, RoutedEventArgs e) => SetSelectedMap("Five");
-        private void RightClick_KinoDerToten(object sender, RoutedEventArgs e) => SetSelectedMap("Kino der Toten");
-        private void RightClick_Moon(object sender, RoutedEventArgs e) => SetSelectedMap("Moon");
-        private void RightClick_NachtDerUntoten(object sender, RoutedEventArgs e) => SetSelectedMap("Nacht Der Untoten");
-        private void RightClick_ShangriLa(object sender, RoutedEventArgs e) => SetSelectedMap("Shangri-la");
-        private void RightClick_ShiNoNuma(object sender, RoutedEventArgs e) => SetSelectedMap("Shi No Numa");
-        private void RightClick_Verruckt(object sender, RoutedEventArgs e) => SetSelectedMap("Verruckt");
         private void RightClick_Export(object sender, RoutedEventArgs e) => ExportGame();
         private void RightClick_Exit(object sender, RoutedEventArgs e) => BoxAverageTrackerWindow.Close();
 
@@ -1151,7 +1070,7 @@ namespace BoxAverageTracker
 
         private void AboutClick(object sender, RoutedEventArgs e)
         {
-            System.Windows.Forms.MessageBox.Show("Version 2.0", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            System.Windows.Forms.MessageBox.Show("Version 2.1", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
         }
 
         private void SetAverageTextFont(object sender, RoutedEventArgs e)
@@ -1286,88 +1205,6 @@ namespace BoxAverageTracker
             tradeWeaponsWindow.ShowDialog();
             m_WeaponsBeingTraded = tradeWeaponsWindow.WeaponsBeingTraded.ToList();
             tradeWeaponsWindow = null;
-        }
-
-        private Dictionary<int, string> GetWeaponsDictionary()
-        {
-            switch (SelectedMap)
-            {
-                case "Ascension": return BlackOpsLibrary.AscensionWeapons;
-                case "Call of the Dead": return BlackOpsLibrary.CallOfTheDeadWeapons;
-                case "Der Riese": return BlackOpsLibrary.DerRieseWeapons;
-                case "Five": return BlackOpsLibrary.FiveWeapons;
-                case "Kino der Toten": return BlackOpsLibrary.KinoDerTotenWeapons;
-                case "Moon": return BlackOpsLibrary.MoonWeapons;
-                case "Nacht Der Untoten": return BlackOpsLibrary.NachtDerUntotenWeapons;
-                case "Shangri-la": return BlackOpsLibrary.ShangriLaWeapons;
-                case "Shi No Numa": return BlackOpsLibrary.ShiNoNumaWeapons;
-                case "Verruckt": return BlackOpsLibrary.VerrucktWeapons;
-                default: return null;
-            }
-        }
-
-        private bool PlayersHaveAllTradingWeapons()
-        {
-            if (m_WeaponsBeingTraded == null || m_WeaponsBeingTraded.Count == 0) return true;
-
-            var dict = GetWeaponsDictionary();
-            if (dict == null) return false;
-
-            foreach (var weaponName in m_WeaponsBeingTraded)
-            {
-                var idsForWeapon = dict.Where(kv => string.Equals(kv.Value, weaponName, StringComparison.OrdinalIgnoreCase)).Select(kv => kv.Key).ToList();
-                if (!idsForWeapon.Any())
-                {
-                    return false;
-                }
-
-                bool present = idsForWeapon.Any(id =>
-                    m_WhiteInventory.Contains(id) ||
-                    m_BlueInventory.Contains(id) ||
-                    m_YellowInventory.Contains(id) ||
-                    m_GreenInventory.Contains(id));
-
-                if (!present) return false;
-            }
-
-            return true;
-        }
-
-        private HashSet<int> GetPapSetForSelectedMap()
-        {
-            switch (SelectedMap)
-            {
-                case "Ascension":
-                    return new HashSet<int> { 8, 10, 17, 19, 30, 34, 40, 43, 45, 48, 50, 52, 54, 56, 58, 60, 62, 64, 68, 70, 72, 74, 76 };
-                case "Call of the Dead":
-                    return new HashSet<int> { 9, 11, 18, 20, 31, 36, 43, 46, 48, 51, 53, 55, 57, 59, 61, 63, 65, 67, 69, 71, 73, 75, 78, 80 };
-                case "Der Riese":
-                    return new HashSet<int> { 31, 32, 33, 34, 35, 37, 38, 40, 41, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 77, 79 };
-                case "Five":
-                    return new HashSet<int> { 9, 11, 18, 20, 31, 35, 41, 44, 46, 49, 51, 53, 55, 57, 59, 61, 63, 65, 68, 70, 73, 75, 77 };
-                case "Kino der Toten":
-                    return new HashSet<int> { 10, 12, 19, 21, 34, 38, 44, 47, 49, 52, 54, 56, 58, 60, 62, 64, 66, 68, 71, 73, 75, 77, 79 };
-                case "Moon":
-                    return new HashSet<int> { 10, 12, 19, 21, 34, 38, 44, 47, 49, 52, 54, 56, 58, 60, 62, 64, 66, 68, 70, 72, 75, 81 };
-                case "Shangri-la":
-                    return new HashSet<int> { 9, 11, 18, 20, 31, 35, 41, 44, 46, 49, 51, 53, 55, 57, 59, 61, 63, 65, 68, 70, 72, 74, 76 };
-                default:
-                    return null;
-            }
-        }
-
-        private void RefreshWeaponAverages()
-        {
-            var weaponAverages = new ObservableCollection<KeyValuePair<string, float>>();
-
-            foreach (var wtd in m_WeaponsToDisplay)
-            {
-                float divider = m_WeaponsGotten.ContainsKey(wtd) && m_WeaponsGotten[wtd].Count > 0 ? m_WeaponsGotten[wtd].Count : 1;
-                float avg = m_WeaponsBoxHits.ContainsKey(wtd) ? ((float)m_WeaponsBoxHits[wtd]) / divider : 0f;
-                weaponAverages.Add(new KeyValuePair<string, float>(wtd, avg));
-            }
-
-            WeaponAverages = weaponAverages;
         }
     }
 }

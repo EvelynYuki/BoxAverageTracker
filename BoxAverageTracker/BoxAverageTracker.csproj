@@ -77,6 +77,9 @@
   <PropertyGroup>
     <ApplicationManifest>Properties\app.manifest</ApplicationManifest>
   </PropertyGroup>
+  <PropertyGroup>
+    <StartupObject />
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -119,12 +122,15 @@
       <DependentUpon>App.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
-    <Compile Include="BlackOpsLibrary.cs" />
+    <Compile Include="BoxTracker.cs" />
     <Compile Include="CommandHandler.cs" />
     <Compile Include="CountWeapons.xaml.cs">
       <DependentUpon>CountWeapons.xaml</DependentUpon>
     </Compile>
-        <Compile Include="TradeWeapons.xaml.cs">
+    <Compile Include="Game.cs" />
+    <Compile Include="T5.cs" />
+    <Compile Include="T6.cs" />
+    <Compile Include="TradeWeapons.xaml.cs">
       <DependentUpon>TradeWeapons.xaml</DependentUpon>
     </Compile>
     <Compile Include="MainWindow.xaml.cs">
