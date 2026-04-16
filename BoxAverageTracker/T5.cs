@@ -187,7 +187,8 @@ namespace BoxAverageTracker
             new MapData()
             {
                 MapId = 5,
-                MapName = "Main Menu"
+                MapName = "Main Menu",
+                Allowed = false
             },
             new MapData()
             {

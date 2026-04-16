@@ -7,6 +7,8 @@ namespace BoxAverageTracker
     {
         public int MapId { get; set; }
         public string MapName { get; set; }
+        public bool Allowed { get; set; } = true; // allowed by default
+
         public Dictionary<int, string> WeaponTable { get; set; } = new Dictionary<int, string>();
         public List<string> AutoDisplayWeapons { get; set; } = new List<string>();
         public List<string> WeaponsBeingTraded { get; set; } = new List<string>();
