@@ -593,6 +593,8 @@ namespace BoxAverageTracker
             string mapName = mapData.MapName;
             if (SelectedMap != mapName)
             {
+                Console.WriteLine($"Selected map: {mapName}");
+
                 SetSelectedMap(mapName);
                 m_WeaponsToDisplay = new List<string>();
                 m_WeaponsBeingTraded = mapData.WeaponsBeingTraded;

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Windows.Media.Animation;
 
 namespace BoxAverageTracker
 {
@@ -7,11 +8,33 @@ namespace BoxAverageTracker
     {
         static class Constants
         {
+            #region Maps
+            public const int C_MAPID_TRANZIT = 1;
+            public const int C_MAPID_DEPOT = 2;
+            public const int C_MAPID_FARM = 3;
+            public const int C_MAPID_TOWN = 4;
+            public const int C_MAPID_NUKETOWN = 5;
+            public const int C_MAPID_MOTD = 6;
+            public const int C_MAPID_DIERISE = 7;
+            public const int C_MAPID_BURIED = 8;
+            public const int C_MAPID_ORIGINS = 9;
+
+            public static Dictionary<string, int> C_MAPS = new Dictionary<string, int>
+            {
+                { "zm_nuked", C_MAPID_NUKETOWN },
+                { "zm_buried", C_MAPID_BURIED },
+                { "zm_prison", C_MAPID_MOTD },
+                { "zm_highrise", C_MAPID_DIERISE },
+                { "zm_tomb", C_MAPID_ORIGINS },
+            };
+            #endregion
+
+            #region Addresses
             public const int C_TIMEADDRESS = 0x290B8BC;
 
-            public const int C_MAPADDRESS1 = 0x107F0B4;
-            public const int C_MAPADDRESS2 = 0x107F858;
-            public const int C_MAPADDRESS3 = 0x107FD70;
+            public const int C_MAPADDRESS1 = 0x107F0B4; // map name?
+            public const int C_MAPADDRESS2 = 0x107F858; // game type?
+            public const int C_MAPADDRESS3 = 0x107FD70; // start location?
 
             public const int C_MAPNAME_ADDRESS = 0x111EDF0;
             public const int C_GAMETYPE_ADDRESS = 0x30C3574;
@@ -55,6 +78,7 @@ namespace BoxAverageTracker
             #region Green Addresses
 
             #endregion
+            #endregion
         }
 
         public string Name => "Black Ops II";
@@ -67,9 +91,42 @@ namespace BoxAverageTracker
             "plutonium-bootstrapper-win32"
         };
 
+        public int MapId
+        {
+            get
+            {
+                string mapName = MapName;
+                string gameType = GameType;
+                string startLocation = StartLocation;
+                bool valid = Constants.C_MAPS.ContainsKey(mapName);
+
+                // survival maps
+                if (mapName == "zm_transit")
+                {
+                    // actual transit is always zclassic
+                    if (gameType == "zclassic")
+                    {
+                        return Constants.C_MAPID_TRANZIT;
+                    }
+
+                    switch (startLocation)
+                    {
+                        case "transit": return Constants.C_MAPID_DEPOT;
+                        case "farm": return Constants.C_MAPID_FARM;
+                        case "town": return Constants.C_MAPID_TOWN;
+                    }
+                }
+
+                return valid ? Constants.C_MAPS[mapName] : -1;
+            }
+        }
+
         #region Memory Reads
+        public string MapName => BoxTracker.ReadString(Constants.C_MAPNAME_ADDRESS);
+        public string GameType => BoxTracker.ReadString(Constants.C_GAMETYPE_ADDRESS);
+        public string StartLocation => BoxTracker.ReadString(Constants.C_STARTLOCATION_ADDRESS);
+
         public int TimeCount => BoxTracker.ReadInt(Constants.C_TIMEADDRESS);
-        public int MapId => BoxTracker.ReadInt(Constants.C_MAPADDRESS1);
 
         public int WhitePoints => BoxTracker.ReadInt(Constants.C_WHITEPOINTSADDRESS);
         public int WhiteKills => BoxTracker.ReadInt(Constants.C_WHITEKILLSADDRESS);
@@ -111,7 +168,51 @@ namespace BoxAverageTracker
 
         public List<MapData> MapData { get; } = new List<MapData>
         {
-
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_TRANZIT,
+                MapName = "Tranzit"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_DEPOT,
+                MapName = "Bus Depot"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_FARM,
+                MapName = "Farm"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_TOWN,
+                MapName = "Town"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_MOTD,
+                MapName = "Mob of The Dead"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_NUKETOWN,
+                MapName = "Nuketown"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_BURIED,
+                MapName = "Buried"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_DIERISE,
+                MapName = "Die Rise"
+            },
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_ORIGINS,
+                MapName = "Origins"
+            }
         };
     }
 }
