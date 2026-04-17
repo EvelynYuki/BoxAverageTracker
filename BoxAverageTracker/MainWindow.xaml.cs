@@ -709,7 +709,11 @@ namespace BoxAverageTracker
             var inventory = BoxTracker.currentGame.WhiteInventory;
             for (int i = 0; i < inventory.Count(); i++)
             {
-                if (m_WhiteInventory[i] != inventory[i]) return true;
+                if (m_WhiteInventory[i] != inventory[i])
+                {
+                    Console.WriteLine(m_WhiteInventory[i] + " -> " + inventory[i]);
+                    return true;
+                }
             }
 
             return false;
@@ -870,6 +874,27 @@ namespace BoxAverageTracker
             m_BlueInventory = BoxTracker.currentGame.BlueInventory;
             m_YellowInventory = BoxTracker.currentGame.YellowInventory;
             m_GreenInventory = BoxTracker.currentGame.GreenInventory;
+
+            string print = "Inventory: ";
+            int len = m_WhiteInventory.Count;
+            for (int i = 0; i < len; i++)
+            {
+                int value = m_WhiteInventory[i];
+
+                if (i == 0)
+                {
+                    print += $"{value},";
+                }
+                else if (i == len - 1)
+                {
+                    print += $" {value}";
+                }
+                else
+                {
+                    print += $" {value},";
+                }
+            }
+            Console.WriteLine(print);
         }
 
         private Dictionary<int, string> GetWeaponsDictionary()
