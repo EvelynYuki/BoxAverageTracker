@@ -35,6 +35,7 @@ namespace BoxAverageTracker
         #region Members
         private static IEnumerable<IGame> SupportedGames => new IGame[]
         {
+            //new T4(),
             new T5(),
             new T6()
         };

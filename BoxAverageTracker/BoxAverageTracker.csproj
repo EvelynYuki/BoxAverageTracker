@@ -126,6 +126,7 @@
       <DependentUpon>CountWeapons.xaml</DependentUpon>
     </Compile>
     <Compile Include="Game.cs" />
+    <Compile Include="T4.cs" />
     <Compile Include="T5.cs" />
     <Compile Include="T6.cs" />
     <Compile Include="TradeWeapons.xaml.cs">
