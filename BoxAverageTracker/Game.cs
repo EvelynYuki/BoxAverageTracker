@@ -21,6 +21,8 @@ namespace BoxAverageTracker
         bool IsGame { get; }
         string[] ProcessNames { get; }
 
+        bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns);
+
         int TimeCount { get; }
         int MapId { get; }
 

@@ -119,6 +119,16 @@ namespace BoxAverageTracker
             "plutonium-bootstrapper-win32"
         };
 
+        public bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns)
+        {
+            bool isMoon = MapId == 163;
+            return prevDowns == currDowns
+                && ((prevPoints - currPoints >= 920 && prevPoints - currPoints <= 950)
+                || (prevPoints - currPoints >= 880 && prevPoints - currPoints <= 900 && currKills - prevKills == 1)
+                || (prevPoints - currPoints == 10)
+                || (isMoon && (prevPoints - currPoints == 600 || prevPoints - currPoints == 1200)));
+        }
+
         #region Memory Reads
         public int TimeCount => BoxTracker.ReadInt(Constants.C_TIMEADDRESS);
         public int MapId => BoxTracker.ReadInt(Constants.C_MAPID_ADDRESS);

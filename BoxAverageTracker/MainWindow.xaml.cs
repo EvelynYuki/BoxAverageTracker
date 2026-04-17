@@ -386,14 +386,15 @@ namespace BoxAverageTracker
                     int greenDowns = BoxTracker.currentGame.GreenDowns;
                     int greenRevives = BoxTracker.currentGame.GreenRevives;
 
-                    bool whiteHasHit = HasHitBox(prevWhitePoints,
+                    bool whiteHasHit = BoxTracker.currentGame.HasHitBox(
+                        prevWhitePoints,
                         whitePoints,
                         prevWhiteKills,
                         whiteKills,
                         prevWhiteDowns,
                         whiteDowns
                     );
-                    bool blueHasHit = HasHitBox(
+                    bool blueHasHit = BoxTracker.currentGame.HasHitBox(
                         prevBluePoints,
                         bluePoints,
                         prevBlueKills,
@@ -401,7 +402,7 @@ namespace BoxAverageTracker
                         prevBlueDowns,
                         blueDowns
                     );
-                    bool yellowHasHit = HasHitBox(
+                    bool yellowHasHit = BoxTracker.currentGame.HasHitBox(
                         prevYellowPoints,
                         yellowPoints,
                         prevYellowKills,
@@ -409,7 +410,7 @@ namespace BoxAverageTracker
                         prevYellowDowns,
                         yellowDowns
                     );
-                    bool greenHasHit = HasHitBox(
+                    bool greenHasHit = BoxTracker.currentGame.HasHitBox(
                         prevGreenPoints,
                         greenPoints,
                         prevGreenKills,
@@ -633,15 +634,6 @@ namespace BoxAverageTracker
         {
             MainWindow mainWindow = (MainWindow)d;
             mainWindow.SaveApplicationConfig();
-        }
-
-        private bool HasHitBox(int previousPoints, int pointsCount, int previousKills, int killsCount, int previousDowns, int downsCount)
-        {
-            return previousDowns == downsCount &&
-                   ((previousPoints - pointsCount >= 920 && previousPoints - pointsCount <= 950) ||
-                    (previousPoints - pointsCount >= 880 && previousPoints - pointsCount <= 900 && killsCount - previousKills == 1) ||
-                    (previousPoints - pointsCount == 10) ||
-                    (SelectedMap == "Moon" && (previousPoints - pointsCount == 600 || previousPoints - pointsCount == 1200)));
         }
 
         private bool HasGottenTeddyBear(int previousPoints, int pointsCount, int previousKills, int killsCount, int previousRevives, int revivesCount)

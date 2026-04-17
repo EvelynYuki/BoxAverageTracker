@@ -91,6 +91,14 @@ namespace BoxAverageTracker
             "plutonium-bootstrapper-win32"
         };
 
+        public bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns)
+        {
+            return prevDowns == currDowns
+                && ((prevPoints - currPoints >= 920 && prevPoints - currPoints <= 950)
+                || (prevPoints - currPoints >= 880 && prevPoints - currPoints <= 900 && currKills - prevKills == 1)
+                || prevPoints - currPoints == 10);
+        }
+
         public int MapId
         {
             get
