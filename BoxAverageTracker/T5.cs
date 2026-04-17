@@ -258,7 +258,7 @@ namespace BoxAverageTracker
                     { 77, "Ballistic Knife" },
                     { 78, "Ballistic Knife" },
                     { 79, "Ballistic Knife" },
-                },
+                }
             },
             new MapData()
             {
@@ -314,7 +314,7 @@ namespace BoxAverageTracker
                     { 75, "Ballistic Knife" },
                     { 76, "Ballistic Knife" },
                     { 77, "Ballistic Knife" },
-                },
+                }
             },
             new MapData()
             {
@@ -430,7 +430,7 @@ namespace BoxAverageTracker
                     { 78, "Ballistic Knife" },
                     { 79, "Ballistic Knife" },
                     { 80, "Ballistic Knife" },
-                },
+                }
             },
             new MapData()
             {
@@ -486,7 +486,7 @@ namespace BoxAverageTracker
                     { 74, "Ballistic Knife" },
                     { 75, "Ballistic Knife" },
                     { 76, "Ballistic Knife" },
-                },
+                }
             },
             new MapData()
             {
@@ -542,7 +542,7 @@ namespace BoxAverageTracker
                     { 76, "QED" },
                     { 78, "Wavegun" },
                     { 81, "Wavegun" },
-                },
+                }
             },
             new MapData()
             {
@@ -573,7 +573,7 @@ namespace BoxAverageTracker
                     { 26, "Crossbow" },
                     { 27, "Ballistic Knife" },
                     { 37, "Thundergun" },
-                },
+                }
             },
             new MapData()
             {
@@ -604,7 +604,7 @@ namespace BoxAverageTracker
                     { 26, "Crossbow" },
                     { 27, "Ballistic Knife" },
                     { 39, "Winter's howl" },
-                },
+                }
             },
             new MapData()
             {
@@ -635,7 +635,7 @@ namespace BoxAverageTracker
                     { 27, "Crossbow" },
                     { 28, "Ballistic Knife" },
                     { 39, "Wunderwaffe DG-2" },
-                },
+                }
             },
             new MapData()
             {
@@ -691,7 +691,7 @@ namespace BoxAverageTracker
                     { 77, "Ray Gun" },
                     { 78, "Wunderwaffe DG-2" },
                     { 79, "Wunderwaffe DG-2" },
-                },
+                }
             },
         };
     }
