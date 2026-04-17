@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Windows.Media.Animation;
 
 namespace BoxAverageTracker
 {
@@ -174,6 +172,11 @@ namespace BoxAverageTracker
         public List<int> YellowAmmos => new List<int>();
         public List<int> GreenAmmos => new List<int>();
         #endregion
+
+        public IReadOnlyList<string> SpecialWeaponNames { get; } = new[]
+        {
+            "Ray Gun", "Ray Gun MKII", "Blundergat", "Sliquifier", "Paralyzer"
+        };
 
         public List<MapData> MapData { get; } = new List<MapData>
         {

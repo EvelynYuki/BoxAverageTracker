@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
 
 namespace BoxAverageTracker
 {
@@ -20,8 +19,6 @@ namespace BoxAverageTracker
         string Name { get; }
         bool IsGame { get; }
         string[] ProcessNames { get; }
-
-        bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns);
 
         int TimeCount { get; }
         int MapId { get; }
@@ -57,6 +54,10 @@ namespace BoxAverageTracker
         List<int> BlueAmmos { get; }
         List<int> YellowAmmos { get; }
         List<int> GreenAmmos { get; }
+
+        bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns);
+
+        IReadOnlyList<string> SpecialWeaponNames { get; }
 
         List<MapData> MapData { get; }
     }

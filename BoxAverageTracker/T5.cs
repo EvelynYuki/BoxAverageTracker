@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Diagnostics;
-using System.Xml.Linq;
 
 namespace BoxAverageTracker
 {
@@ -191,6 +189,12 @@ namespace BoxAverageTracker
             Constants.C_GREENAMMOSSLOT1_2, Constants.C_GREENAMMOSSLOT2_2, Constants.C_GREENAMMOSSLOT3_2
         );
         #endregion
+
+        public IReadOnlyList<string> SpecialWeaponNames { get; } = new[]
+        {
+            "Thundergun", "Matrioshka", "Crossbow", "Ballistic Knife", "Scavenger", "VR-11",
+            "Wunderwaffe DG-2", "Winter's howl", "Wavegun", "31-79 Jgb 215"
+        };
 
         public List<MapData> MapData { get; } = new List<MapData>
         {

@@ -216,29 +216,10 @@ namespace BoxAverageTracker
         private List<int> m_GreenTmpInventory = new List<int>();
         #endregion
 
-        // TODO: move to each specific game
-        private static readonly HashSet<string> s_SpecialWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "Thundergun", "Matrioshka", "Crossbow", "Ballistic Knife", "Scavenger", "VR-11",
-            "Wunderwaffe DG-2", "Winter's howl", "Wavegun", "31-79 Jgb 215"
-        };
-
-        // TODO: move to each specific game
-        private static readonly string[] s_AllWeaponNames = new[]
-        {
-            "Python", "CZ75", "G11", "FAMAS", "Spectre", "CZ75x2", "SPAS-12", "HS-10", "AUG", "Galil", "Commando",
-            "FN FAL", "Dragunov", "L96A1", "RPK", "HK21", "M72 LAW", "China Lake", "Gersh", "Matrioshka", "Ray Gun",
-            "Thundergun", "Crossbow", "Ballistic Knife", "Scavenger", "VR-11", "Wunderwaffe DG-2", "Winter's howl",
-            "QED", "Wavegun", "31-79 Jgb 215", "Teddy Bear"
-        };
-
         public MainWindow()
         {
             InitializeComponent();
             DataContext = this;
-
-            m_WeaponsBoxHits = s_AllWeaponNames.ToDictionary(n => n, n => 0);
-            m_WeaponsGotten = s_AllWeaponNames.ToDictionary(n => n, n => new List<int>());
 
             Loaded += MainWindow_Loaded;
             Closed += MainWindow_Closed;
@@ -288,8 +269,9 @@ namespace BoxAverageTracker
                 {
                     UpdateTracking();
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
+                    Console.WriteLine(ex);
                 }
             });
         }
@@ -310,27 +292,28 @@ namespace BoxAverageTracker
                 bool boxChoosingWeapon = false;
                 int timeSinceLastBoxChoose = 0;
 
-                int previousTime = BoxTracker.currentGame.TimeCount;
+                var game = BoxTracker.currentGame;
+                int previousTime = game.TimeCount;
 
-                int prevWhitePoints = BoxTracker.currentGame.WhitePoints;
-                int prevWhiteKills = BoxTracker.currentGame.WhiteKills;
-                int prevWhiteDowns = BoxTracker.currentGame.WhiteDowns;
-                int prevWhiteRevives = BoxTracker.currentGame.WhiteRevives;
+                int prevWhitePoints = game.WhitePoints;
+                int prevWhiteKills = game.WhiteKills;
+                int prevWhiteDowns = game.WhiteDowns;
+                int prevWhiteRevives = game.WhiteRevives;
 
-                int prevBluePoints = BoxTracker.currentGame.BluePoints;
-                int prevBlueKills = BoxTracker.currentGame.BlueKills;
-                int prevBlueDowns = BoxTracker.currentGame.BlueDowns;
-                int prevBlueRevives = BoxTracker.currentGame.BlueRevives;
+                int prevBluePoints = game.BluePoints;
+                int prevBlueKills = game.BlueKills;
+                int prevBlueDowns = game.BlueDowns;
+                int prevBlueRevives = game.BlueRevives;
 
-                int prevYellowPoints = BoxTracker.currentGame.YellowPoints;
-                int prevYellowKills = BoxTracker.currentGame.YellowKills;
-                int prevYellowDowns = BoxTracker.currentGame.YellowDowns;
-                int prevYellowRevives = BoxTracker.currentGame.YellowRevives;
+                int prevYellowPoints = game.YellowPoints;
+                int prevYellowKills = game.YellowKills;
+                int prevYellowDowns = game.YellowDowns;
+                int prevYellowRevives = game.YellowRevives;
 
-                int prevGreenPoints = BoxTracker.currentGame.GreenPoints;
-                int prevGreenKills = BoxTracker.currentGame.GreenKills;
-                int prevGreenDowns = BoxTracker.currentGame.GreenDowns;
-                int prevGreenRevives = BoxTracker.currentGame.GreenRevives;
+                int prevGreenPoints = game.GreenPoints;
+                int prevGreenKills = game.GreenKills;
+                int prevGreenDowns = game.GreenDowns;
+                int prevGreenRevives = game.GreenRevives;
 
                 InitializeInventories();
 
@@ -339,9 +322,9 @@ namespace BoxAverageTracker
                     Thread.Sleep(50);
                     GameConnectedString = string.Empty;
 
-                    var mapId = BoxTracker.currentGame.MapId;
+                    var mapId = game.MapId;
                     var mapData = BoxTracker.GetMapDataById(mapId);
-                    var timeCount = BoxTracker.currentGame.TimeCount;
+                    var timeCount = game.TimeCount;
                     var mapUpdated = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
                     var sameFrame = timeCount == previousTime;
 
@@ -366,27 +349,27 @@ namespace BoxAverageTracker
                         continue;
                     }
 
-                    int whitePoints = BoxTracker.currentGame.WhitePoints;
-                    int whiteKills = BoxTracker.currentGame.WhiteKills;
-                    int whiteDowns = BoxTracker.currentGame.WhiteDowns;
-                    int whiteRevives = BoxTracker.currentGame.WhiteRevives;
+                    int whitePoints = game.WhitePoints;
+                    int whiteKills = game.WhiteKills;
+                    int whiteDowns = game.WhiteDowns;
+                    int whiteRevives = game.WhiteRevives;
 
-                    int bluePoints = BoxTracker.currentGame.BluePoints;
-                    int blueKills = BoxTracker.currentGame.BlueKills;
-                    int blueDowns = BoxTracker.currentGame.BlueDowns;
-                    int blueRevives = BoxTracker.currentGame.BlueRevives;
+                    int bluePoints = game.BluePoints;
+                    int blueKills = game.BlueKills;
+                    int blueDowns = game.BlueDowns;
+                    int blueRevives = game.BlueRevives;
 
-                    int yellowPoints = BoxTracker.currentGame.YellowPoints;
-                    int yellowKills = BoxTracker.currentGame.YellowKills;
-                    int yellowDowns = BoxTracker.currentGame.YellowDowns;
-                    int yellowRevives = BoxTracker.currentGame.YellowRevives;
+                    int yellowPoints = game.YellowPoints;
+                    int yellowKills = game.YellowKills;
+                    int yellowDowns = game.YellowDowns;
+                    int yellowRevives = game.YellowRevives;
 
-                    int greenPoints = BoxTracker.currentGame.GreenPoints;
-                    int greenKills = BoxTracker.currentGame.GreenKills;
-                    int greenDowns = BoxTracker.currentGame.GreenDowns;
-                    int greenRevives = BoxTracker.currentGame.GreenRevives;
+                    int greenPoints = game.GreenPoints;
+                    int greenKills = game.GreenKills;
+                    int greenDowns = game.GreenDowns;
+                    int greenRevives = game.GreenRevives;
 
-                    bool whiteHasHit = BoxTracker.currentGame.HasHitBox(
+                    bool whiteHasHit = game.HasHitBox(
                         prevWhitePoints,
                         whitePoints,
                         prevWhiteKills,
@@ -394,7 +377,7 @@ namespace BoxAverageTracker
                         prevWhiteDowns,
                         whiteDowns
                     );
-                    bool blueHasHit = BoxTracker.currentGame.HasHitBox(
+                    bool blueHasHit = game.HasHitBox(
                         prevBluePoints,
                         bluePoints,
                         prevBlueKills,
@@ -402,7 +385,7 @@ namespace BoxAverageTracker
                         prevBlueDowns,
                         blueDowns
                     );
-                    bool yellowHasHit = BoxTracker.currentGame.HasHitBox(
+                    bool yellowHasHit = game.HasHitBox(
                         prevYellowPoints,
                         yellowPoints,
                         prevYellowKills,
@@ -410,7 +393,7 @@ namespace BoxAverageTracker
                         prevYellowDowns,
                         yellowDowns
                     );
-                    bool greenHasHit = BoxTracker.currentGame.HasHitBox(
+                    bool greenHasHit = game.HasHitBox(
                         prevGreenPoints,
                         greenPoints,
                         prevGreenKills,
@@ -420,14 +403,14 @@ namespace BoxAverageTracker
                     );
                     bool boxWasHit = whiteHasHit || blueHasHit || yellowHasHit || greenHasHit;
 
-                    bool inventoryHasChanged = HasWhiteInventoryChanged()
-                        || HasBlueInventoryChanged()
-                        || HasYellowInventoryChanged()
-                        || HasGreenInventoryChanged();
-                    bool ammoBought = HasWhiteBoughtAmmo()
-                        || HasBlueBoughtAmmo()
-                        || HasYellowBoughtAmmo()
-                        || HasGreenBoughtAmmo();
+                    bool inventoryHasChanged = HasInventoryChanged(game.WhiteInventory, m_WhiteInventory)
+                        || HasInventoryChanged(game.BlueInventory, m_BlueInventory)
+                        || HasInventoryChanged(game.YellowInventory, m_YellowInventory)
+                        || HasInventoryChanged(game.GreenInventory, m_GreenInventory);
+                    bool ammoBought = HasBoughtAmmo(game.WhiteAmmos, m_WhiteAmmos)
+                        || HasBoughtAmmo(game.BlueAmmos, m_BlueAmmos)
+                        || HasBoughtAmmo(game.YellowAmmos, m_YellowAmmos)
+                        || HasBoughtAmmo(game.GreenAmmos, m_GreenAmmos);
                     bool refreshAverages = false;
 
                     if (ammoBought)
@@ -562,6 +545,30 @@ namespace BoxAverageTracker
             }
         }
 
+        private void DebugInventory(string prefix, List<int> inventory)
+        {
+            string print = "Inventory (" + prefix + "): ";
+            int len = inventory.Count;
+            for (int i = 0; i < len; i++)
+            {
+                int value = inventory[i];
+
+                if (i == 0)
+                {
+                    print += $"{value},";
+                }
+                else if (i == len - 1)
+                {
+                    print += $" {value}";
+                }
+                else
+                {
+                    print += $" {value},";
+                }
+            }
+            Console.WriteLine(print);
+        }
+
         private void ResetTracking()
         {
             SetBoxHits(0);
@@ -604,20 +611,59 @@ namespace BoxAverageTracker
                 {
                     m_WeaponsToDisplay = mapData.AutoDisplayWeapons;
                 }
+
+                InitializeWeapons();
             }
+        }
+
+        private List<string> BuildAllWeaponNames(List<MapData> maps)
+        {
+            var list = new List<string>();
+
+            foreach (var map in maps)
+            {
+                if (map.WeaponTable == null)
+                {
+                    continue;
+                }
+
+                foreach (var name in map.WeaponTable.Values)
+                {
+                    if (string.IsNullOrEmpty(name) || list.Contains(name))
+                    {
+                        continue;
+                    }
+
+                    list.Add(name);
+                }
+            }
+
+            return list;
+        }
+
+        private void InitializeWeapons()
+        {
+            var game = BoxTracker.currentGame;
+            var allWeaponNames = BuildAllWeaponNames(game.MapData);
+            allWeaponNames.Add("Teddy Bear");
+
+            m_WeaponsBoxHits = allWeaponNames.ToDictionary(n => n, n => 0);
+            m_WeaponsGotten = allWeaponNames.ToDictionary(n => n, n => new List<int>());
         }
 
         private void InitializeInventories()
         {
-            m_WhiteInventory = BoxTracker.currentGame.WhiteInventory;
-            m_BlueInventory = BoxTracker.currentGame.BlueInventory;
-            m_YellowInventory = BoxTracker.currentGame.YellowInventory;
-            m_GreenInventory = BoxTracker.currentGame.GreenInventory;
+            var game = BoxTracker.currentGame;
 
-            m_WhiteAmmos = BoxTracker.currentGame.WhiteAmmos;
-            m_BlueAmmos = BoxTracker.currentGame.BlueAmmos;
-            m_YellowAmmos = BoxTracker.currentGame.YellowAmmos;
-            m_GreenAmmos = BoxTracker.currentGame.GreenAmmos;
+            m_WhiteInventory = game.WhiteInventory;
+            m_BlueInventory = game.BlueInventory;
+            m_YellowInventory = game.YellowInventory;
+            m_GreenInventory = game.GreenInventory;
+
+            m_WhiteAmmos = game.WhiteAmmos;
+            m_BlueAmmos = game.BlueAmmos;
+            m_YellowAmmos = game.YellowAmmos;
+            m_GreenAmmos = game.GreenAmmos;
         }
 
         private void AddBoxHitForSpecificWeapon(int weaponKey)
@@ -638,7 +684,10 @@ namespace BoxAverageTracker
 
         private bool HasGottenTeddyBear(int previousPoints, int pointsCount, int previousKills, int killsCount, int previousRevives, int revivesCount)
         {
-            return previousPoints - pointsCount == -950 && killsCount - previousKills == 0 && SelectedMap != "Moon" && previousRevives == revivesCount;
+            return previousPoints - pointsCount == -950
+                && killsCount - previousKills == 0
+                && SelectedMap != "Moon"
+                && previousRevives == revivesCount;
         }
 
         private void AddBoxHitForEachWeapon(bool whiteHasHit, bool blueHasHit, bool yellowHasHit, bool greenHasHit)
@@ -650,6 +699,7 @@ namespace BoxAverageTracker
 
         private void ManageMapAverages(Dictionary<int, string> weaponsDictionary, bool whiteHasHit, bool blueHasHit, bool yellowHasHit, bool greenHasHit)
         {
+            var game = BoxTracker.currentGame;
             var alreadyCheckedWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var kv in weaponsDictionary)
@@ -663,7 +713,7 @@ namespace BoxAverageTracker
                                    || m_YellowInventory.Any(x => weaponsDictionary.ContainsKey(x) && weaponsDictionary[x] == weaponName)
                                    || m_GreenInventory.Any(x => weaponsDictionary.ContainsKey(x) && weaponsDictionary[x] == weaponName);
 
-                bool isSpecial = s_SpecialWeapons.Contains(weaponsDictionary[kv.Key]);
+                bool isSpecial = game.SpecialWeaponNames.Contains(weaponsDictionary[kv.Key]);
 
                 if (!inAnyInventory && isSpecial)
                 {
@@ -695,7 +745,8 @@ namespace BoxAverageTracker
                 }
             }
 
-            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "MainMenu")
+            // TODO: make this check game specific
+            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "Main Menu")
             {
                 if (!m_WeaponsToNotCount.Any(x => x == "Teddy Bear"))
                 {
@@ -704,14 +755,17 @@ namespace BoxAverageTracker
             }
         }
 
-        private bool HasWhiteInventoryChanged()
+        private bool HasInventoryChanged(List<int> inventoryA, List<int> inventoryB)
         {
-            var inventory = BoxTracker.currentGame.WhiteInventory;
-            for (int i = 0; i < inventory.Count(); i++)
+            if (inventoryB.Count() > inventoryA.Count())
             {
-                if (m_WhiteInventory[i] != inventory[i])
+                return false;
+            }
+
+            for (int i = 0; i < inventoryA.Count(); i++)
+            {
+                if (inventoryB[i] != inventoryA[i])
                 {
-                    Console.WriteLine(m_WhiteInventory[i] + " -> " + inventory[i]);
                     return true;
                 }
             }
@@ -719,78 +773,11 @@ namespace BoxAverageTracker
             return false;
         }
 
-        private bool HasBlueInventoryChanged()
+        private bool HasBoughtAmmo(List<int> ammosA, List<int> ammosB)
         {
-            var inventory = BoxTracker.currentGame.BlueInventory;
-            for (int i = 0; i < inventory.Count(); i++)
+            for (int i = 0; i < ammosA.Count(); i++)
             {
-                if (m_BlueInventory[i] != inventory[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasYellowInventoryChanged()
-        {
-            var inventory = BoxTracker.currentGame.YellowInventory;
-            for (int i = 0; i < inventory.Count(); i++)
-            {
-                if (m_YellowInventory[i] != inventory[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasGreenInventoryChanged()
-        {
-            var inventory = BoxTracker.currentGame.GreenInventory;
-            for (int i = 0; i < inventory.Count(); i++)
-            {
-                if (m_GreenInventory[i] != inventory[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasWhiteBoughtAmmo()
-        {
-            var ammos = BoxTracker.currentGame.WhiteAmmos;
-            for (int i = 0; i < ammos.Count(); i++)
-            {
-                if (m_WhiteAmmos[i] < ammos[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasBlueBoughtAmmo()
-        {
-            var ammos = BoxTracker.currentGame.BlueAmmos;
-            for (int i = 0; i < ammos.Count(); i++)
-            {
-                if (m_BlueAmmos[i] < ammos[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasYellowBoughtAmmo()
-        {
-            var ammos = BoxTracker.currentGame.YellowAmmos;
-            for (int i = 0; i < ammos.Count(); i++)
-            {
-                if (m_YellowAmmos[i] < ammos[i]) return true;
-            }
-
-            return false;
-        }
-
-        private bool HasGreenBoughtAmmo()
-        {
-            var ammos = BoxTracker.currentGame.GreenAmmos;
-            for (int i = 0; i < ammos.Count(); i++)
-            {
-                if (m_GreenAmmos[i] < ammos[i]) return true;
+                if (ammosB[i] < ammosA[i]) return true;
             }
 
             return false;
@@ -798,18 +785,23 @@ namespace BoxAverageTracker
 
         private void UpdateAmmos()
         {
-            m_WhiteAmmos = BoxTracker.currentGame.WhiteAmmos;
-            m_BlueAmmos = BoxTracker.currentGame.BlueAmmos;
-            m_YellowAmmos = BoxTracker.currentGame.YellowAmmos;
-            m_GreenAmmos = BoxTracker.currentGame.GreenAmmos;
+            var game = BoxTracker.currentGame;
+            m_WhiteAmmos = game.WhiteAmmos;
+            m_BlueAmmos = game.BlueAmmos;
+            m_YellowAmmos = game.YellowAmmos;
+            m_GreenAmmos = game.GreenAmmos;
         }
 
         private void UpdateChangedWeapon()
         {
             int changedWeaponId = GetChangedWeaponId();
-            if (changedWeaponId == -1) return;
+            if (changedWeaponId == -1)
+            {
+                return;
+            }
 
             var dict = GetWeaponsDictionary();
+            var dictContains = dict.ContainsKey(changedWeaponId);
             if (dict != null && dict.ContainsKey(changedWeaponId))
             {
                 int mapId = BoxTracker.currentGame.MapId;
@@ -821,6 +813,7 @@ namespace BoxAverageTracker
                     string gottenWeapon = dict[changedWeaponId];
                     if (!m_WeaponsToNotCount.Any(x => x == gottenWeapon))
                     {
+                        Console.WriteLine("got weapon: " + gottenWeapon);
                         m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                     }
 
@@ -837,31 +830,33 @@ namespace BoxAverageTracker
 
         private int GetChangedWeaponId()
         {
-            var whiteSlots = BoxTracker.currentGame.WhiteInventory;
+            var game = BoxTracker.currentGame;
+            var whiteSlots = game.WhiteInventory;
+
             for (int i = 0; i < whiteSlots.Count(); i++)
             {
-                int read = BoxTracker.ReadInt(whiteSlots[i]);
+                int read = whiteSlots[i];
                 if (m_WhiteInventory[i] != read) return read;
             }
 
-            var blueSlots = BoxTracker.currentGame.BlueInventory;
+            var blueSlots = game.BlueInventory;
             for (int i = 0; i < blueSlots.Count(); i++)
             {
-                int read = BoxTracker.ReadInt(blueSlots[i]);
+                int read = blueSlots[i];
                 if (m_BlueInventory[i] != read) return read;
             }
 
-            var yellowSlots = BoxTracker.currentGame.YellowInventory;
+            var yellowSlots = game.YellowInventory;
             for (int i = 0; i < yellowSlots.Count(); i++)
             {
-                int read = BoxTracker.ReadInt(yellowSlots[i]);
+                int read = yellowSlots[i];
                 if (m_YellowInventory[i] != read) return read;
             }
 
-            var greenSlots = BoxTracker.currentGame.GreenInventory;
+            var greenSlots = game.GreenInventory;
             for (int i = 0; i < greenSlots.Count(); i++)
             {
-                int read = BoxTracker.ReadInt(greenSlots[i]);
+                int read = greenSlots[i];
                 if (m_GreenInventory[i] != read) return read;
             }
 
@@ -870,31 +865,11 @@ namespace BoxAverageTracker
 
         private void UpdateInventories()
         {
-            m_WhiteInventory = BoxTracker.currentGame.WhiteInventory;
-            m_BlueInventory = BoxTracker.currentGame.BlueInventory;
-            m_YellowInventory = BoxTracker.currentGame.YellowInventory;
-            m_GreenInventory = BoxTracker.currentGame.GreenInventory;
-
-            string print = "Inventory: ";
-            int len = m_WhiteInventory.Count;
-            for (int i = 0; i < len; i++)
-            {
-                int value = m_WhiteInventory[i];
-
-                if (i == 0)
-                {
-                    print += $"{value},";
-                }
-                else if (i == len - 1)
-                {
-                    print += $" {value}";
-                }
-                else
-                {
-                    print += $" {value},";
-                }
-            }
-            Console.WriteLine(print);
+            var game = BoxTracker.currentGame;
+            m_WhiteInventory = game.WhiteInventory;
+            m_BlueInventory = game.BlueInventory;
+            m_YellowInventory = game.YellowInventory;
+            m_GreenInventory = game.GreenInventory;
         }
 
         private Dictionary<int, string> GetWeaponsDictionary()
@@ -1247,7 +1222,9 @@ namespace BoxAverageTracker
 
             var mapWeapons = GetWeaponsDictionary() ?? new Dictionary<int, string>();
             List<string> weapons = mapWeapons.Values.ToList();
-            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "MainMenu")
+
+            // TODO: make this game specific
+            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "Main Menu")
             {
                 weapons.Add("Teddy Bear");
             }
