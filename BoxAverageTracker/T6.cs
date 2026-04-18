@@ -66,15 +66,24 @@ namespace BoxAverageTracker
             #endregion
 
             #region Blue Addresses
-
+            public const int C_BLUEPOINTSADDRESS = 0x111E17C;
+            public const int C_BLUEKILLSADDRESS = 0x111E194;
+            public const int C_BLUEDOWNSADDRESS = 0x234D588;
+            public const int C_BLUEREVIVESADDRESS = 0x234D58C;
             #endregion
 
             #region Yellow Addresses
-
+            public const int C_YELLOWPOINTSADDRESS = 0x2352D58;
+            public const int C_YELLOWKILLSADDRESS = 0x2352D70;
+            public const int C_YELLOWDOWNSADDRESS = 0x2352D80;
+            public const int C_YELLOWREVIVESADDRESS = 0x2352DF4;
             #endregion
 
             #region Green Addresses
-
+            public const int C_GREENPOINTSADDRESS = 0x2358550;
+            public const int C_GREENKILLSADDRESS = 0x2358554;
+            public const int C_GREENDOWNSADDRESS = 0x2358578;
+            public const int C_GREENREVIVESADDRESS = 0x235857C;
             #endregion
             #endregion
         }
@@ -131,7 +140,6 @@ namespace BoxAverageTracker
         public string MapName => BoxTracker.ReadString(Constants.C_MAPNAME_ADDRESS);
         public string GameType => BoxTracker.ReadString(Constants.C_GAMETYPE_ADDRESS);
         public string StartLocation => BoxTracker.ReadString(Constants.C_STARTLOCATION_ADDRESS);
-
         public int TimeCount => BoxTracker.ReadInt(Constants.C_TIMEADDRESS);
 
         public int WhitePoints => BoxTracker.ReadInt(Constants.C_WHITEPOINTSADDRESS);
@@ -139,20 +147,20 @@ namespace BoxAverageTracker
         public int WhiteDowns => BoxTracker.ReadInt(Constants.C_WHITEDOWNSADDRESS);
         public int WhiteRevives => BoxTracker.ReadInt(Constants.C_WHITEREVIVESADDRESS);
 
-        public int BluePoints => 0;
-        public int BlueKills => 0;
-        public int BlueDowns => 0;
-        public int BlueRevives => 0;
+        public int BluePoints => BoxTracker.ReadInt(Constants.C_BLUEPOINTSADDRESS);
+        public int BlueKills => BoxTracker.ReadInt(Constants.C_BLUEKILLSADDRESS);
+        public int BlueDowns => BoxTracker.ReadInt(Constants.C_BLUEDOWNSADDRESS);
+        public int BlueRevives => BoxTracker.ReadInt(Constants.C_BLUEREVIVESADDRESS);
 
-        public int YellowPoints => 0;
-        public int YellowKills => 0;
-        public int YellowDowns => 0;
-        public int YellowRevives => 0;
+        public int YellowPoints => BoxTracker.ReadInt(Constants.C_YELLOWPOINTSADDRESS);
+        public int YellowKills => BoxTracker.ReadInt(Constants.C_YELLOWKILLSADDRESS);
+        public int YellowDowns => BoxTracker.ReadInt(Constants.C_YELLOWDOWNSADDRESS);
+        public int YellowRevives => BoxTracker.ReadInt(Constants.C_YELLOWREVIVESADDRESS);
 
-        public int GreenPoints => 0;
-        public int GreenKills => 0;
-        public int GreenDowns => 0;
-        public int GreenRevives => 0;
+        public int GreenPoints => BoxTracker.ReadInt(Constants.C_GREENPOINTSADDRESS);
+        public int GreenKills => BoxTracker.ReadInt(Constants.C_GREENKILLSADDRESS);
+        public int GreenDowns => BoxTracker.ReadInt(Constants.C_GREENDOWNSADDRESS);
+        public int GreenRevives => BoxTracker.ReadInt(Constants.C_GREENREVIVESADDRESS);
 
         public List<int> WhiteInventory => BoxTracker.ReadInts(
             Constants.C_WHITEWEAPONSLOT1, Constants.C_WHITEWEAPONSLOT2, Constants.C_WHITEWEAPONSLOT3,
