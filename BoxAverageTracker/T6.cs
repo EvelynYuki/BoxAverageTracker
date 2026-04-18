@@ -30,10 +30,6 @@ namespace BoxAverageTracker
             #region Addresses
             public const int C_TIMEADDRESS = 0x290B8BC;
 
-            public const int C_MAPADDRESS1 = 0x107F0B4; // map name?
-            public const int C_MAPADDRESS2 = 0x107F858; // game type?
-            public const int C_MAPADDRESS3 = 0x107FD70; // start location?
-
             public const int C_MAPNAME_ADDRESS = 0x111EDF0;
             public const int C_GAMETYPE_ADDRESS = 0x30C3574;
             public const int C_STARTLOCATION_ADDRESS = 0x30C3874;
@@ -70,6 +66,11 @@ namespace BoxAverageTracker
             public const int C_BLUEKILLSADDRESS = 0x111E194;
             public const int C_BLUEDOWNSADDRESS = 0x234D588;
             public const int C_BLUEREVIVESADDRESS = 0x234D58C;
+
+            public const int C_BLUEWEAPONSLOT1 = 0x23481FC;
+            public const int C_BLUEWEAPONSLOT2 = 0x2348234;
+            public const int C_BLUEWEAPONSLOT3 = 0x234826C;
+            public const int C_BLUEWEAPONSLOT4 = 0x2348250;
             #endregion
 
             #region Yellow Addresses
@@ -77,13 +78,23 @@ namespace BoxAverageTracker
             public const int C_YELLOWKILLSADDRESS = 0x2352D70;
             public const int C_YELLOWDOWNSADDRESS = 0x2352D80;
             public const int C_YELLOWREVIVESADDRESS = 0x2352DF4;
+
+            public const int C_YELLOWWEAPONSLOT1 = 0x23503FC;
+            public const int C_YELLOWWEAPONSLOT2 = 0x2350434;
+            public const int C_YELLOWWEAPONSLOT3 = 0x2350450;
+            public const int C_YELLOWWEAPONSLOT4 = 0x234DA48;
             #endregion
 
             #region Green Addresses
             public const int C_GREENPOINTSADDRESS = 0x2358550;
-            public const int C_GREENKILLSADDRESS = 0x2358554;
-            public const int C_GREENDOWNSADDRESS = 0x2358578;
-            public const int C_GREENREVIVESADDRESS = 0x235857C;
+            public const int C_GREENKILLSADDRESS = 0x2358568;
+            public const int C_GREENDOWNSADDRESS = 0x235856C;
+            public const int C_GREENREVIVESADDRESS = 0x2358570;
+
+            public const int C_GREENWEAPONSLOT1 = 0x23531EC;
+            public const int C_GREENWEAPONSLOT2 = 0x2353224;
+            public const int C_GREENWEAPONSLOT3 = 0x2355C48;
+            public const int C_GREENWEAPONSLOT4 = 0x2353240;
             #endregion
             #endregion
         }
@@ -168,9 +179,18 @@ namespace BoxAverageTracker
             Constants.C_WHITEWEAPONSLOT7, Constants.C_WHITEWEAPONSLOT8, Constants.C_WHITEWEAPONSLOT9,
             Constants.C_WHITEWEAPONSLOT10, Constants.C_WHITEWEAPONSLOT11, Constants.C_WHITEWEAPONSLOT12
         );
-        public List<int> BlueInventory => new List<int>();
-        public List<int> YellowInventory => new List<int>();
-        public List<int> GreenInventory => new List<int>();
+        public List<int> BlueInventory => BoxTracker.ReadInts(
+            Constants.C_BLUEWEAPONSLOT1, Constants.C_BLUEWEAPONSLOT2, Constants.C_BLUEWEAPONSLOT3,
+            Constants.C_BLUEWEAPONSLOT4
+        );
+        public List<int> YellowInventory => BoxTracker.ReadInts(
+            Constants.C_YELLOWWEAPONSLOT1, Constants.C_YELLOWWEAPONSLOT2, Constants.C_YELLOWWEAPONSLOT3,
+            Constants.C_YELLOWWEAPONSLOT4
+        );
+        public List<int> GreenInventory => BoxTracker.ReadInts(
+            Constants.C_GREENWEAPONSLOT1, Constants.C_GREENWEAPONSLOT2, Constants.C_GREENWEAPONSLOT3,
+            Constants.C_GREENWEAPONSLOT4
+        );
 
         public List<int> WhiteAmmos => BoxTracker.ReadInts(
             Constants.C_WHITEAMMOSSLOT1, Constants.C_WHITEAMMOSSLOT2, Constants.C_WHITEAMMOSSLOT3,
