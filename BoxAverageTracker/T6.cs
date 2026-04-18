@@ -7,6 +7,7 @@ namespace BoxAverageTracker
         static class Constants
         {
             #region Maps
+            public const int C_MAPID_MAIN_MENU = 67;
             public const int C_MAPID_TRANZIT = 1;
             public const int C_MAPID_DEPOT = 2;
             public const int C_MAPID_FARM = 3;
@@ -29,6 +30,7 @@ namespace BoxAverageTracker
 
             #region Addresses
             public const int C_TIMEADDRESS = 0x290B8BC;
+            public const int C_MAPID_ADDRESS = 0x107F0B4;
 
             public const int C_MAPNAME_ADDRESS = 0x111EDF0;
             public const int C_GAMETYPE_ADDRESS = 0x30C3574;
@@ -121,6 +123,11 @@ namespace BoxAverageTracker
         {
             get
             {
+                if (BoxTracker.ReadInt(Constants.C_MAPID_ADDRESS) == 0)
+                {
+                    return Constants.C_MAPID_MAIN_MENU;
+                }
+
                 string mapName = MapName;
                 string gameType = GameType;
                 string startLocation = StartLocation;
@@ -213,6 +220,12 @@ namespace BoxAverageTracker
 
         public List<MapData> MapData { get; } = new List<MapData>
         {
+            new MapData()
+            {
+                MapId = Constants.C_MAPID_MAIN_MENU,
+                MapName = "Main Menu",
+                Allowed = false
+            },
             new MapData()
             {
                 MapId = Constants.C_MAPID_TRANZIT,

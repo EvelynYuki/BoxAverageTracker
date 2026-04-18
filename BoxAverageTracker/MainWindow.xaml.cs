@@ -325,7 +325,7 @@ namespace BoxAverageTracker
                     var mapId = game.MapId;
                     var mapData = BoxTracker.GetMapDataById(mapId);
                     var timeCount = game.TimeCount;
-                    var mapUpdated = timeCount < 50 || string.IsNullOrEmpty(SelectedMap);
+                    var mapUpdated = timeCount < 50 || string.IsNullOrEmpty(SelectedMap) || SelectedMap != mapData.MapName;
                     var sameFrame = timeCount == previousTime;
 
                     // map restarted
