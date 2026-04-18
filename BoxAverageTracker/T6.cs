@@ -206,6 +206,11 @@ namespace BoxAverageTracker
             "Ray Gun", "Ray Gun MKII", "Blundergat", "Sliquifier", "Paralyzer"
         };
 
+        public IReadOnlyList<string> MapsWithoutTeddyBears { get; } = new[]
+        {
+            "Farm", "Bus Depot", "Main Menu"
+        };
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
             new MapData()

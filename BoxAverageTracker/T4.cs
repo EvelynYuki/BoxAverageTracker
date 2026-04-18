@@ -81,6 +81,8 @@ namespace BoxAverageTracker
             "Flamethrower", "Wunderwaffe DG-2"
         };
 
+        public IReadOnlyList<string> MapsWithoutTeddyBears { get; } = new List<string>();
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
 

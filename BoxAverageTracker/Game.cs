@@ -58,6 +58,7 @@ namespace BoxAverageTracker
         bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns);
 
         IReadOnlyList<string> SpecialWeaponNames { get; }
+        IReadOnlyList<string> MapsWithoutTeddyBears { get; }
 
         List<MapData> MapData { get; }
     }

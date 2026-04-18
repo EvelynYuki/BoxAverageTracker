@@ -196,6 +196,11 @@ namespace BoxAverageTracker
             "Wunderwaffe DG-2", "Winter's howl", "Wavegun", "31-79 Jgb 215"
         };
 
+        public IReadOnlyList<string> MapsWithoutTeddyBears { get; } = new[]
+        {
+            "Nacht Der Untoten", "Moon", "Main Menu"
+        };
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
             new MapData()

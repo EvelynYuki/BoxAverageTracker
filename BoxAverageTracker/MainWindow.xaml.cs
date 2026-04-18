@@ -745,8 +745,7 @@ namespace BoxAverageTracker
                 }
             }
 
-            // TODO: make this check game specific
-            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "Main Menu")
+            if (!BoxTracker.currentGame.MapsWithoutTeddyBears.Contains(SelectedMap))
             {
                 if (!m_WeaponsToNotCount.Any(x => x == "Teddy Bear"))
                 {
@@ -1223,8 +1222,7 @@ namespace BoxAverageTracker
             var mapWeapons = GetWeaponsDictionary() ?? new Dictionary<int, string>();
             List<string> weapons = mapWeapons.Values.ToList();
 
-            // TODO: make this game specific
-            if (SelectedMap != "Nacht Der Untoten" && SelectedMap != "Moon" && SelectedMap != "Main Menu")
+            if (!BoxTracker.currentGame.MapsWithoutTeddyBears.Contains(SelectedMap))
             {
                 weapons.Add("Teddy Bear");
             }
