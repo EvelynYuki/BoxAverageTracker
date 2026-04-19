@@ -105,6 +105,32 @@ namespace BoxAverageTracker
         #endregion
 
         #region Methods
+        public static void DebugList(string prefix, List<int> list)
+        {
+            string print = prefix + ": ";
+            int len = list.Count;
+
+            for (int i = 0; i < len; i++)
+            {
+                int value = list[i];
+
+                if (i == 0)
+                {
+                    print += $"{value},";
+                }
+                else if (i == len - 1)
+                {
+                    print += $" {value}";
+                }
+                else
+                {
+                    print += $" {value},";
+                }
+            }
+
+            Console.WriteLine(print);
+        }
+
         public static Process GetGameProcess(IGame game)
         {
             foreach (var name in game.ProcessNames)

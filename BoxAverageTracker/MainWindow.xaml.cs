@@ -545,30 +545,6 @@ namespace BoxAverageTracker
             }
         }
 
-        private void DebugInventory(string prefix, List<int> inventory)
-        {
-            string print = "Inventory (" + prefix + "): ";
-            int len = inventory.Count;
-            for (int i = 0; i < len; i++)
-            {
-                int value = inventory[i];
-
-                if (i == 0)
-                {
-                    print += $"{value},";
-                }
-                else if (i == len - 1)
-                {
-                    print += $" {value}";
-                }
-                else
-                {
-                    print += $" {value},";
-                }
-            }
-            Console.WriteLine(print);
-        }
-
         private void ResetTracking()
         {
             SetBoxHits(0);
@@ -601,8 +577,6 @@ namespace BoxAverageTracker
             string mapName = mapData.MapName;
             if (SelectedMap != mapName)
             {
-                Console.WriteLine($"Selected map: {mapName}");
-
                 SetSelectedMap(mapName);
                 m_WeaponsToDisplay = new List<string>();
                 m_WeaponsBeingTraded = mapData.WeaponsBeingTraded;
@@ -812,7 +786,6 @@ namespace BoxAverageTracker
                     string gottenWeapon = dict[changedWeaponId];
                     if (!m_WeaponsToNotCount.Any(x => x == gottenWeapon))
                     {
-                        Console.WriteLine("got weapon: " + gottenWeapon);
                         m_WeaponsGotten[gottenWeapon].Add(GetBoxHits());
                     }
 
