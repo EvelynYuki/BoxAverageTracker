@@ -324,6 +324,13 @@ namespace BoxAverageTracker
 
                     var mapId = game.MapId;
                     var mapData = BoxTracker.GetMapDataById(mapId);
+
+                    // shouldnt be running on this map
+                    if (mapData == null || !mapData.Allowed)
+                    {
+                        continue;
+                    }
+
                     var timeCount = game.TimeCount;
                     var mapUpdated = timeCount < 50 || string.IsNullOrEmpty(SelectedMap) || SelectedMap != mapData.MapName;
                     var sameFrame = timeCount == previousTime;
@@ -339,12 +346,6 @@ namespace BoxAverageTracker
 
                     // don't check on the same frame
                     if (sameFrame)
-                    {
-                        continue;
-                    }
-
-                    // shouldnt be running on this map
-                    if (mapData == null || !mapData.Allowed)
                     {
                         continue;
                     }
