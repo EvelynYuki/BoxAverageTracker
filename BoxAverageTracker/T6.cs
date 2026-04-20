@@ -365,7 +365,7 @@ namespace BoxAverageTracker
                     { 85, "Ballistic knife" },
                     { 76, "Ray Gun MKII" },
                     { 77, "Ray Gun MKII" },
-                    { 81, "Monkey Bomb" },
+                    { 81, "Monkey Bombs" },
                     { 82, "EMP" }
                 }
             },
@@ -400,7 +400,7 @@ namespace BoxAverageTracker
                     { 68, "Ray Gun" },
                     { 72, "Ballistic knife" },
                     { 76, "Ray Gun MKII" },
-                    { 81, "Monkey Bomb" },
+                    { 81, "Monkey Bombs" },
                     { 82, "EMP" }
                 }
             },
@@ -435,7 +435,7 @@ namespace BoxAverageTracker
                     { 68, "Ray Gun" },
                     { 72, "Ballistic knife" },
                     { 76, "Ray Gun MKII" },
-                    { 81, "Monkey Bomb" },
+                    { 81, "Monkey Bombs" },
                     { 82, "EMP" }
                 }
             },
@@ -535,7 +535,7 @@ namespace BoxAverageTracker
                     { 85, "Ballistic knife" },
                     { 76, "Ray Gun MKII" },
                     { 77, "Ray Gun MKII" },
-                    { 81, "Monkey Bomb" },
+                    { 81, "Monkey Bombs" },
                     { 82, "EMP" }
                 }
             },
@@ -543,6 +543,8 @@ namespace BoxAverageTracker
             {
                 MapId = Constants.C_MAPID_MOTD,
                 MapName = "Mob of The Dead",
+                AutoDisplayWeapons = { "Blundergat", "Ray Gun MKII" },
+                WeaponsBeingTraded = { "Blundergat", "Ray Gun MKII" },
                 UpgradedWeaponIds = { 31, 3871, 5919, 7455, 45, 5148, 5147, 62, 61, 18, 16, 272, 3088, 4880, 5136, 5, 4613, 4869, 5125, 7456, 42, 1322, 24, 1304, 5144, 13, 2829, 4109, 4621, 4877, 5133, 48, 53, 56, 57, 55 },
                 WeaponTable =
                 {
@@ -596,8 +598,8 @@ namespace BoxAverageTracker
                     { 53, "Blundergat" },
                     { 56, "Blundergat" },
                     { 57, "Blundergat" },
-                    { 51, "Death machine" },
-                    { 55, "Death machine" }
+                    { 51, "Death Machine" },
+                    { 55, "Death Machine" }
                 }
             },
             new MapData()
@@ -717,8 +719,8 @@ namespace BoxAverageTracker
             {
                 MapId = Constants.C_MAPID_BURIED,
                 MapName = "Buried",
-                AutoDisplayWeapons = { "Monkey Bomb", "Time Bomb" },
-                WeaponsBeingTraded = { "Monkey Bomb", "Time Bomb" },
+                AutoDisplayWeapons = { "Monkey Bombs", "Time Bomb" },
+                WeaponsBeingTraded = { "Monkey Bombs", "Time Bomb" },
                 UpgradedWeaponIds = { 60, 72, 39, 3879, 5927, 7463, 55, 567, 1335, 57, 5154, 5155, 75, 74, 68, 70, 81, 15, 783, 784, 4623, 4879, 5135, 36, 292, 3108, 5156, 54, 566, 1334, 64, 30, 1310, 5150, 7464, 53, 1333, 29, 1309, 5149, 17, 2833, 4113, 4625, 4881, 5137, 63, 20, 276, 3092, 4884, 5140 },
                 WeaponTable =
                 {
@@ -791,7 +793,7 @@ namespace BoxAverageTracker
                     { 5137, "MTAR" },
                     { 61, "RPG" },
                     { 63, "RPG" },
-                    { 77, "Monkey Bomb" },
+                    { 77, "Monkey Bombs" },
                     { 78, "Time Bomb" }
                 }
             },
@@ -900,9 +902,12 @@ namespace BoxAverageTracker
             {
                 MapId = Constants.C_MAPID_ORIGINS,
                 MapName = "Origins",
+                AutoDisplayWeapons = { "War Machine", "Monkey Bombs" },
+                WeaponsBeingTraded = { "War Machine", "Monkey Bombs" },
                 UpgradedWeaponIds = { 62, 574, 1342, 3883, 5931, 7467, 57, 5157, 5158, 68, 67, 10, 5152, 16, 528, 4880, 5136, 53, 5, 517, 3077, 5125, 5637, 8, 4616, 4872, 5128, 39, 295, 3111, 5159, 54, 566, 1334, 64, 29, 1309, 5149, 5153, 15, 41, 25, 281, 537, 4889, 5145, 20, 2836, 4116, 4628, 4884, 5140 },
                 WeaponTable =
                 {
+                    { 88, "Monkey Bombs" },
                     { 60, "B23R" },
                     { 62, "B23R" },
                     { 574, "B23R" },
