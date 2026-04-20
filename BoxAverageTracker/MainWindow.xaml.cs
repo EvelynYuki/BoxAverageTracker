@@ -683,6 +683,7 @@ namespace BoxAverageTracker
                     continue;
                 }
 
+                // t6 specific thing
                 if (weaponName == "Ray Gun MKII" &&
                     game.MapsAllowingMultipleMKII.Contains(SelectedMap))
                 {
