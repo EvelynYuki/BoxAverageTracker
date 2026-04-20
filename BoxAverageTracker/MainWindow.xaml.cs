@@ -704,7 +704,6 @@ namespace BoxAverageTracker
             return false;
         }
 
-
         private void ManageMapAverages(Dictionary<int, string> weaponsDictionary, bool whiteHasHit, bool blueHasHit, bool yellowHasHit, bool greenHasHit)
         {
             var game = BoxTracker.currentGame;

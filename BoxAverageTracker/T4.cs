@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 
 namespace BoxAverageTracker
@@ -7,6 +6,8 @@ namespace BoxAverageTracker
     {
         static class Constants
         {
+            public const int C_TIMEADDRESS = 0x176C8AC;
+
             #region White Addresses
 
             #endregion
