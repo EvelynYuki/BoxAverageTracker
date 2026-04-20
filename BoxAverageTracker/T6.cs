@@ -30,7 +30,8 @@ namespace BoxAverageTracker
 
             #region Addresses
             public const int C_TIMEADDRESS = 0x290B8BC;
-            public const int C_MAPID_ADDRESS = 0x107F0B4;
+
+            public const int C_INGAME_ADDRESS = 0xD5CD40;
 
             public const int C_MAPNAME_ADDRESS = 0x111EDF0;
             public const int C_GAMETYPE_ADDRESS = 0x30C3574;
@@ -144,7 +145,7 @@ namespace BoxAverageTracker
         {
             get
             {
-                if (BoxTracker.ReadInt(Constants.C_MAPID_ADDRESS) == 0)
+                if (BoxTracker.ReadInt(Constants.C_INGAME_ADDRESS) == 0)
                 {
                     return Constants.C_MAPID_MAIN_MENU;
                 }

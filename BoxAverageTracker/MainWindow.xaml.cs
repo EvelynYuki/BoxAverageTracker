@@ -325,8 +325,7 @@ namespace BoxAverageTracker
                     var mapId = game.MapId;
                     var mapData = BoxTracker.GetMapDataById(mapId);
 
-                    // shouldnt be running on this map
-                    if (mapData == null || !mapData.Allowed)
+                    if (mapData == null)
                     {
                         continue;
                     }
@@ -341,6 +340,12 @@ namespace BoxAverageTracker
                         UpdateSelectedMap(mapId);
                         RefreshWeaponAverages();
                         ResetTracking();
+                        continue;
+                    }
+
+                    // shouldnt be running on this map
+                    if (!mapData.Allowed)
+                    {
                         continue;
                     }
 
