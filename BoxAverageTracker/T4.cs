@@ -83,6 +83,9 @@ namespace BoxAverageTracker
 
         public IReadOnlyList<string> MapsWithoutTeddyBears { get; } = new List<string>();
 
+        public List<HashSet<string>> ExclusiveGroups { get; set; } = new List<HashSet<string>>();
+        public HashSet<string> MapsAllowingMultipleMKII { get; set; } = new HashSet<string>();
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
 

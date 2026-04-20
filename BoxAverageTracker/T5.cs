@@ -201,6 +201,9 @@ namespace BoxAverageTracker
             "Nacht Der Untoten", "Moon", "Main Menu"
         };
 
+        public List<HashSet<string>> ExclusiveGroups { get; set; } = new List<HashSet<string>>();
+        public HashSet<string> MapsAllowingMultipleMKII { get; set; } = new HashSet<string>();
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
             new MapData()

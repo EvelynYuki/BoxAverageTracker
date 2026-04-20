@@ -672,16 +672,54 @@ namespace BoxAverageTracker
             ManageMapAverages(dict, whiteHasHit, blueHasHit, yellowHasHit, greenHasHit);
         }
 
+        private bool IsBlockedByExclusivity(string weaponName, Dictionary<int, string> weaponsDictionary)
+        {
+            var game = BoxTracker.currentGame;
+
+            foreach (var group in game.ExclusiveGroups)
+            {
+                if (!group.Contains(weaponName))
+                {
+                    continue;
+                }
+
+                if (weaponName == "Ray Gun MKII" &&
+                    game.MapsAllowingMultipleMKII.Contains(SelectedMap))
+                {
+                    return false;
+                }
+
+                bool someoneHasGroupWeapon =
+                    m_WhiteInventory.Any(id => weaponsDictionary.TryGetValue(id, out var w) && group.Contains(w)) ||
+                    m_BlueInventory.Any(id => weaponsDictionary.TryGetValue(id, out var w) && group.Contains(w)) ||
+                    m_YellowInventory.Any(id => weaponsDictionary.TryGetValue(id, out var w) && group.Contains(w)) ||
+                    m_GreenInventory.Any(id => weaponsDictionary.TryGetValue(id, out var w) && group.Contains(w));
+
+                if (someoneHasGroupWeapon)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+
         private void ManageMapAverages(Dictionary<int, string> weaponsDictionary, bool whiteHasHit, bool blueHasHit, bool yellowHasHit, bool greenHasHit)
         {
             var game = BoxTracker.currentGame;
-            var alreadyCheckedWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var checkedWeapons = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
             foreach (var kv in weaponsDictionary)
             {
                 string weaponName = kv.Value;
-                if (alreadyCheckedWeapons.Contains(weaponName)) continue;
-                alreadyCheckedWeapons.Add(weaponName);
+                if (checkedWeapons.Contains(weaponName)) continue;
+                checkedWeapons.Add(weaponName);
+
+                if (IsBlockedByExclusivity(weaponName, weaponsDictionary))
+                {
+                    continue;
+                }
 
                 bool inAnyInventory = m_WhiteInventory.Any(x => weaponsDictionary.ContainsKey(x) && weaponsDictionary[x] == weaponName)
                                    || m_BlueInventory.Any(x => weaponsDictionary.ContainsKey(x) && weaponsDictionary[x] == weaponName)
@@ -689,7 +727,6 @@ namespace BoxAverageTracker
                                    || m_GreenInventory.Any(x => weaponsDictionary.ContainsKey(x) && weaponsDictionary[x] == weaponName);
 
                 bool isSpecial = game.SpecialWeaponNames.Contains(weaponsDictionary[kv.Key]);
-
                 if (!inAnyInventory && isSpecial)
                 {
                     if (!m_WeaponsToNotCount.Any(x => x == weaponName)) m_WeaponsBoxHits[weaponName]++;

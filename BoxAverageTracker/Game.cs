@@ -60,6 +60,9 @@ namespace BoxAverageTracker
         IReadOnlyList<string> SpecialWeaponNames { get; }
         IReadOnlyList<string> MapsWithoutTeddyBears { get; }
 
+        List<HashSet<string>> ExclusiveGroups { get; set; }
+        HashSet<string> MapsAllowingMultipleMKII { get; set; }
+
         List<MapData> MapData { get; }
     }
 }

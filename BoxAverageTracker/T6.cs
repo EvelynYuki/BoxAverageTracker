@@ -248,6 +248,19 @@ namespace BoxAverageTracker
             "Farm", "Bus Depot", "Main Menu"
         };
 
+        public List<HashSet<string>> ExclusiveGroups { get; set; } = new List<HashSet<string>>()
+        {
+            new HashSet<string> { "Ray Gun", "Ray Gun MKII" },
+            new HashSet<string> { "Sliquifier" },
+            new HashSet<string> { "Paralyzer" },
+            new HashSet<string> { "Blundergat" }
+        };
+
+        public HashSet<string> MapsAllowingMultipleMKII { get; set; } = new HashSet<string>()
+        {
+            "Buried"
+        };
+
         public List<MapData> MapData { get; } = new List<MapData>
         {
             new MapData()
