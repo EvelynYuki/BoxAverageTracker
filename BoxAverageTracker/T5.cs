@@ -110,6 +110,8 @@ namespace BoxAverageTracker
 
         public bool IsGame => BoxTracker.ReadInt(0x401337) == 1952329748;
 
+        public bool UsingLogIntegration => false;
+
         public string[] ProcessNames { get; } =
         {
             "BlackOps",

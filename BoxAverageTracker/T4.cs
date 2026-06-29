@@ -29,6 +29,8 @@ namespace BoxAverageTracker
 
         public bool IsGame => BoxTracker.ReadInt(0x401337) == 360;
 
+        public bool UsingLogIntegration => true;
+
         public string[] ProcessNames { get; } =
         {
             "plutonium-bootstrapper-win32"

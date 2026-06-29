@@ -5,7 +5,7 @@
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
     <ProjectGuid>{A4E40FAD-D287-4ABA-A629-D61FF5DB108A}</ProjectGuid>
-    <OutputType>WinExe</OutputType>
+    <OutputType>Exe</OutputType>
     <RootNamespace>BoxAverageTracker</RootNamespace>
     <AssemblyName>BoxAverageTracker</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
@@ -126,6 +126,8 @@
       <DependentUpon>CountWeapons.xaml</DependentUpon>
     </Compile>
     <Compile Include="Game.cs" />
+    <Compile Include="LogFileReader.cs" />
+    <Compile Include="PlayerLoadout.cs" />
     <Compile Include="T4.cs" />
     <Compile Include="T5.cs" />
     <Compile Include="T6.cs" />

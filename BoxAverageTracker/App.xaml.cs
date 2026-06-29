@@ -17,6 +17,8 @@ namespace BoxAverageTracker
         {
             base.OnStartup(e);
 
+            LogFileReader.Start();
+
             MainWindow = new MainWindow();
         }
     }

@@ -26,8 +26,10 @@ namespace BoxAverageTracker
 
         [DllImport("kernel32.dll", SetLastError = true)]
         private static extern bool WriteProcessMemory(int _HandleProcess, int _LpBaseAddress, byte[] _LpBuffer, int _DwSize, ref int _LpNumberOfBytesRead);
+        
         [DllImport("user32.dll")]
         public static extern int SendMessage(IntPtr _HandleWindow, int _Msg, int _WParam, int _LParam);
+        
         [DllImport("user32.dll")]
         public static extern bool ReleaseCapture();
         #endregion
@@ -35,7 +37,7 @@ namespace BoxAverageTracker
         #region Members
         private static IEnumerable<IGame> SupportedGames => new IGame[]
         {
-            //new T4(),
+            new T4(),
             new T5(),
             new T6()
         };

@@ -233,6 +233,29 @@ namespace BoxAverageTracker
             base.OnSourceInitialized(e);
         }
 
+        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            ListMaps.ContextMenu = ContextMenu = (ContextMenu)Resources["MainMenu"];
+            LoadApplicationConfig();
+
+            await Task.Run(() => {
+                try
+                {
+                    LogFileReader.InitReceived += OnInitReceived;
+                    LogFileReader.ShutdownReceived += OnShutdownReceived;
+                    LogFileReader.BoxHitReceived += OnBoxHitReceived;
+                    LogFileReader.LoadoutReceived += OnLoadoutReceived;
+                    LogFileReader.PickupReceived += OnPickupReceived;
+
+                    UpdateTracking();
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine(ex);
+                }
+            });
+        }
+
         private void MainWindow_Closed(object sender, EventArgs e)
         {
             if (BoxHitsCount > 0 && SetupFinished)
@@ -259,21 +282,103 @@ namespace BoxAverageTracker
             Application.Current?.Shutdown();
         }
 
-        private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        private void OnInitReceived(string[] args)
         {
-            ListMaps.ContextMenu = ContextMenu = (ContextMenu)Resources["MainMenu"];
-            LoadApplicationConfig();
+            float patchVersion = float.Parse(args[1]);
+            string mapName = args[2];
+            string startLocation = args[3];
+            string gameType = args[4];
 
-            await Task.Run(() => {
-                try
+            // need to check this
+            if (patchVersion < 4.12f)
+            {
+                System.Windows.Forms.MessageBox.Show(
+                    "The box tracker only supports B2OP 4.12 and above.",
+                    "Error",
+                    System.Windows.Forms.MessageBoxButtons.OK,
+                    System.Windows.Forms.MessageBoxIcon.Error
+                );
+                return;
+            }
+
+            var mapId = T6.GetMapId(mapName, startLocation, gameType);
+            var mapData = BoxTracker.GetMapDataById(mapId);
+
+            // i guess its a custom map?
+            if (mapData == null)
+            {
+                return;
+            }
+
+            UpdateSelectedMap(mapId);
+            New_RefreshWeaponAverages();
+            ResetTracking();
+        }
+
+        private void OnShutdownReceived()
+        {
+            UpdateSelectedMap(67);
+            New_RefreshWeaponAverages();
+            ResetTracking();
+        }
+
+        private void OnBoxHitReceived(string[] args)
+        {
+            int clientNum = int.Parse(args[2]);
+
+            SetBoxHits(GetBoxHits() + 1);
+            SetCurrentBoxHits(GetCurrentBoxHits() + 1);
+
+            if (SetupFinished)
+            {
+                AddBoxHitForEachWeapon(clientNum == 0, clientNum == 1, clientNum == 2, clientNum == 3);
+            }
+        }
+
+        private void OnLoadoutReceived(string[] args)
+        {
+            var clientNum = int.Parse(args[2]);
+            var loadout = PlayerLoadout.Parse(args);
+        }
+
+        private void OnPickupReceived(string[] args)
+        {
+            string pickedWeapon = args[3];
+
+            if (!SetupFinished)
+            {
+                return;
+            }
+
+            if (pickedWeapon == "joker")
+            {
+                if (!m_WeaponsToNotCount.Contains("Teddy Bear"))
                 {
-                    UpdateTracking();
+                    AddWeaponGotten("Teddy Bear");
+                    SetLastBoxHits(GetCurrentBoxHits());
+                    SetCurrentBoxHits(0);
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex);
-                }
-            });
+
+                New_RefreshWeaponAverages();
+                return;
+            }
+
+            var mapData = BoxTracker.GetMapDataByName(SelectedMap);
+            if (!mapData.NewWeaponTable.TryGetValue(pickedWeapon, out string weaponName))
+            {
+                return;
+            }
+
+            AddWeaponGotten(weaponName);
+            New_RefreshWeaponAverages();
+        }
+
+        private void AddWeaponGotten(string weaponName)
+        {
+            if (!m_WeaponsGotten.ContainsKey(weaponName))
+                m_WeaponsGotten[weaponName] = new List<int>();
+
+            m_WeaponsGotten[weaponName].Add(GetBoxHits());
         }
 
         private void UpdateTracking()
@@ -286,6 +391,15 @@ namespace BoxAverageTracker
                     BoxTracker.m_BlackOpsProcess = null;
                     GameConnectedString = "Game not connected";
                     Thread.Sleep(1000);
+                    continue;
+                }
+                else
+                {
+                    GameConnectedString = string.Empty;
+                }
+
+                if (BoxTracker.currentGame != null && BoxTracker.currentGame.UsingLogIntegration)
+                {
                     continue;
                 }
 
@@ -320,7 +434,6 @@ namespace BoxAverageTracker
                 while (BoxTracker.m_BlackOpsProcess != null && !BoxTracker.m_BlackOpsProcess.HasExited)
                 {
                     Thread.Sleep(50);
-                    GameConnectedString = string.Empty;
 
                     var mapId = game.MapId;
                     var mapData = BoxTracker.GetMapDataById(mapId);
@@ -656,6 +769,28 @@ namespace BoxAverageTracker
             }
         }
 
+        private void New_RefreshWeaponAverages()
+        {
+            var newList = new ObservableCollection<KeyValuePair<string, float>>();
+
+            foreach (var weapon in m_WeaponsToDisplay)
+            {
+                if (!m_WeaponsGotten.ContainsKey(weapon))
+                {
+                    newList.Add(new KeyValuePair<string, float>(weapon, 0f));
+                    continue;
+                }
+
+                var hits = m_WeaponsGotten[weapon];
+                double avg = hits.Count == 0 ? 0f : hits.Average();
+
+                newList.Add(new KeyValuePair<string, float>(weapon, (float)avg));
+            }
+
+            WeaponAverages = newList;
+        }
+
+
         private static void SaveApplicationConfig(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
             MainWindow mainWindow = (MainWindow)d;
@@ -892,6 +1027,13 @@ namespace BoxAverageTracker
             var mapData = BoxTracker.GetMapDataByName(SelectedMap);
             bool valid = mapData != null;
             return valid ? mapData.WeaponTable : null;
+        }
+
+        private Dictionary<string, string> New_GetWeaponsDictionary()
+        {
+            var mapData = BoxTracker.GetMapDataByName(SelectedMap);
+            bool valid = mapData != null;
+            return valid ? mapData.NewWeaponTable : null;
         }
 
         private bool PlayersHaveAllTradingWeapons()
@@ -1238,6 +1380,12 @@ namespace BoxAverageTracker
             var mapWeapons = GetWeaponsDictionary() ?? new Dictionary<int, string>();
             List<string> weapons = mapWeapons.Values.ToList();
 
+            if (BoxTracker.currentGame.UsingLogIntegration)
+            {
+                var newMapWeapons = New_GetWeaponsDictionary() ?? new Dictionary<string, string>();
+                weapons = newMapWeapons.Values.ToList();
+            }
+
             if (!BoxTracker.currentGame.MapsWithoutTeddyBears.Contains(SelectedMap))
             {
                 weapons.Add("Teddy Bear");
@@ -1257,6 +1405,12 @@ namespace BoxAverageTracker
 
             var mapWeapons = GetWeaponsDictionary() ?? new Dictionary<int, string>();
             List<string> weapons = mapWeapons.Values.ToList();
+
+            if (BoxTracker.currentGame.UsingLogIntegration)
+            {
+                var newMapWeapons = New_GetWeaponsDictionary() ?? new Dictionary<string, string>();
+                weapons = newMapWeapons.Values.ToList();
+            }
 
             tradeWeaponsWindow = new TradeWeapons(weapons, m_WeaponsBeingTraded);
             tradeWeaponsWindow.ShowDialog();

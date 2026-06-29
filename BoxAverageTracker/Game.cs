@@ -9,6 +9,7 @@ namespace BoxAverageTracker
         public bool Allowed { get; set; } = true; // allowed by default
 
         public Dictionary<int, string> WeaponTable { get; set; } = new Dictionary<int, string>();
+        public Dictionary<string, string> NewWeaponTable { get; set; } = new Dictionary<string, string>();
         public List<string> AutoDisplayWeapons { get; set; } = new List<string>();
         public List<string> WeaponsBeingTraded { get; set; } = new List<string>();
         public List<int> UpgradedWeaponIds { get; set; } = new List<int>();
@@ -18,6 +19,7 @@ namespace BoxAverageTracker
     {
         string Name { get; }
         bool IsGame { get; }
+        bool UsingLogIntegration { get; }
         string[] ProcessNames { get; }
 
         int TimeCount { get; }
