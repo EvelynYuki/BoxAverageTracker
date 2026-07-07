@@ -17,12 +17,17 @@ namespace BoxAverageTracker
     {
         #region Properties
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        
         public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty LastBoxHitsCountProperty = DependencyProperty.Register("LastBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
+        
         public static DependencyProperty CurrentTradeHitsCountProperty = DependencyProperty.Register("CurrentTradeHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty LastTradeHitsCountProperty = DependencyProperty.Register("LastTradeHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowCurrentTradeHitsProperty = DependencyProperty.Register("ShowCurrentTradeHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
+
+        public static DependencyProperty TotalTradesCountProperty = DependencyProperty.Register("TotalTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
+        public static DependencyProperty ShowTotalTradesProperty = DependencyProperty.Register("ShowTotalTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
 
         public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
         public static DependencyProperty SelectedMapProperty = DependencyProperty.Register("SelectedMap", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
@@ -78,6 +83,12 @@ namespace BoxAverageTracker
             set => SetValue(LastTradeHitsCountProperty, value);
         }
 
+        public int TotalTradesCount
+        {
+            get => (int)GetValue(TotalTradesCountProperty);
+            set => SetValue(TotalTradesCountProperty, value);
+        }
+
         public bool ShowCurrentBoxHits
         {
             get => Dispatcher.Invoke(() => (bool)GetValue(ShowCurrentBoxHitsProperty));
@@ -88,6 +99,12 @@ namespace BoxAverageTracker
         {
             get => Dispatcher.Invoke(() => (bool)GetValue(ShowCurrentTradeHitsProperty));
             set => Dispatcher.Invoke(() => SetValue(ShowCurrentTradeHitsProperty, value));
+        }
+
+        public bool ShowTotalTrades
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ShowTotalTradesProperty));
+            set => Dispatcher.Invoke(() => SetValue(ShowTotalTradesProperty, value));
         }
 
         public ObservableCollection<KeyValuePair<string, float>> WeaponAverages
@@ -834,6 +851,11 @@ namespace BoxAverageTracker
 
                     if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
                     {
+                        SetTotalTrades(GetTotalTrades() + 1);
+                    }
+
+                    if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
+                    {
                         SetLastTradeHits(GetCurrentTradeHits());
                         SetCurrentTradeHits(0);
                     }
@@ -947,9 +969,11 @@ namespace BoxAverageTracker
 
         private int GetCurrentBoxHits() => Application.Current.Dispatcher.Invoke(() => CurrentBoxHitsCount);
         private int GetCurrentTradeHits() => Application.Current.Dispatcher.Invoke(() => CurrentTradeHitsCount);
+        private int GetTotalTrades() => Application.Current.Dispatcher.Invoke(() => TotalTradesCount);
 
         private void SetCurrentBoxHits(int value) => Application.Current.Dispatcher.Invoke(() => (CurrentBoxHitsCount = value));
         private void SetLastBoxHits(int value) => Application.Current.Dispatcher.Invoke(() => (LastBoxHitsCount = value));
+        private void SetTotalTrades(int value) => Application.Current.Dispatcher.Invoke(() => (TotalTradesCount = value));
 
         private void SetCurrentTradeHits(int value) => Application.Current.Dispatcher.Invoke(() => (CurrentTradeHitsCount = value));
         private void SetLastTradeHits(int value) => Application.Current.Dispatcher.Invoke(() => (LastTradeHitsCount = value));
@@ -981,6 +1005,7 @@ namespace BoxAverageTracker
             toWrite.WriteLine("Total hits : " + BoxHitsCount);
             toWrite.WriteLine("Current hits : " + CurrentBoxHitsCount);
             toWrite.WriteLine("Current trade hits : " + CurrentTradeHitsCount);
+            toWrite.WriteLine("Total trades : " + TotalTradesCount);
 
             foreach (var weapon in m_WeaponsGotten)
             {
@@ -1007,6 +1032,7 @@ namespace BoxAverageTracker
             string totalHits = fileText.FirstOrDefault(x => x.StartsWith("Total hits="))?.Substring("Total hits=".Length) ?? "0";
             string currentHits = fileText.FirstOrDefault(x => x.StartsWith("Current hits="))?.Substring("Current hits=".Length) ?? "0";
             string tradeHits = fileText.FirstOrDefault(x => x.StartsWith("Current trade hits="))?.Substring("Current trade hits=".Length) ?? "0";
+            string tradesCount = fileText.FirstOrDefault(x => x.StartsWith("Total trades="))?.Substring("Total trades=".Length) ?? "0";
 
             var weaponsHits = new Dictionary<string, int>(m_WeaponsBoxHits);
             var weaponsGotten = new Dictionary<string, List<int>>(m_WeaponsGotten);
@@ -1035,6 +1061,10 @@ namespace BoxAverageTracker
             m_WeaponsGotten = weaponsGotten;
             SetupFinished = bool.Parse(setup);
 
+            CurrentBoxHitsCount = int.Parse(currentHits);
+            CurrentTradeHitsCount = int.Parse(tradeHits);
+            TotalTradesCount = int.Parse(tradesCount);
+
             RefreshWeaponAverages();
         }
 
@@ -1056,6 +1086,8 @@ namespace BoxAverageTracker
             toWrite.WriteLine("Current hits=" + CurrentBoxHitsCount);
             toWrite.WriteLine();
             toWrite.WriteLine("Current trade hits=" + CurrentTradeHitsCount);
+            toWrite.WriteLine();
+            toWrite.WriteLine("Total trades=" + TotalTradesCount);
             toWrite.WriteLine();
 
             foreach (var weapon in m_WeaponsGotten)
@@ -1119,6 +1151,11 @@ namespace BoxAverageTracker
             if (sender is MenuItem menuItem) ShowCurrentBoxHits = menuItem.IsChecked;
         }
 
+        private void ToggleShowTotalTrades(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) ShowTotalTrades = menuItem.IsChecked;
+        }
+
         private void ToggleShowCurrentTradeHits(object sender, RoutedEventArgs e)
         {
             if (sender is MenuItem menuItem) ShowCurrentTradeHits = menuItem.IsChecked;
@@ -1126,7 +1163,7 @@ namespace BoxAverageTracker
 
         private void AboutClick(object sender, RoutedEventArgs e)
         {
-            System.Windows.Forms.MessageBox.Show("Version 2.1", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
+            System.Windows.Forms.MessageBox.Show("Version 2.2", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
         }
 
         private void SetAverageTextFont(object sender, RoutedEventArgs e)
@@ -1184,7 +1221,8 @@ namespace BoxAverageTracker
             string totalWidth = GetConfigValue(fileText, "TotalWidth", "275");
             string autoDisplay = GetConfigValue(fileText, "AutoDisplay", "True");
             string showCurrentBoxHits = GetConfigValue(fileText, "ShowCurrentBoxHits", "False");
-            string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "True");
+            string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "False");
+            string showTotalTrades = GetConfigValue(fileText, "ShowTotalTrades", "False");
 
             TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
             TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
@@ -1203,6 +1241,7 @@ namespace BoxAverageTracker
             AutoDisplay = bool.Parse(autoDisplay);
             ShowCurrentBoxHits = bool.Parse(showCurrentBoxHits);
             ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
+            ShowTotalTrades = bool.Parse(showTotalTrades);
         }
 
         private void SaveApplicationConfig()
@@ -1227,6 +1266,7 @@ namespace BoxAverageTracker
             toWrite.WriteLine("AutoDisplay=" + AutoDisplay);
             toWrite.WriteLine("ShowCurrentBoxHits=" + ShowCurrentBoxHits);
             toWrite.WriteLine("ShowCurrentTradeHits=" + ShowCurrentTradeHits);
+            toWrite.WriteLine("ShowTotalTrades=" + ShowTotalTrades);
 
             File.WriteAllText(createdFilepath, toWrite.ToString());
         }
@@ -1245,8 +1285,10 @@ namespace BoxAverageTracker
 
             countWeaponsWindow = new CountWeapons(weapons, m_WeaponsToNotCount, m_WeaponsToDisplay);
             countWeaponsWindow.ShowDialog();
+
             m_WeaponsToNotCount = countWeaponsWindow.WeaponsToNotCount.ToList();
             m_WeaponsToDisplay = countWeaponsWindow.WeaponsToDisplay.ToList();
+
             RefreshWeaponAverages();
             countWeaponsWindow = null;
         }
@@ -1260,6 +1302,7 @@ namespace BoxAverageTracker
 
             tradeWeaponsWindow = new TradeWeapons(weapons, m_WeaponsBeingTraded);
             tradeWeaponsWindow.ShowDialog();
+
             m_WeaponsBeingTraded = tradeWeaponsWindow.WeaponsBeingTraded.ToList();
             tradeWeaponsWindow = null;
         }
