@@ -7,7 +7,33 @@ namespace BoxAverageTracker
         static class Constants
         {
             public const int C_TIMEADDRESS = 0x01A79870;
-            public const int C_MAPID_ADDRESS = 0x02F67B6C;
+            public const int C_GMAPNAME_ADDRESS = 0x02562950;
+
+            public const int KINO = 1,
+                FIVE = 2,
+                ASCENSION = 3,
+                COTD = 4,
+                SHANG = 5,
+                MOON = 6,
+                NACHT = 7,
+                VERRUCKT = 8,
+                SNN = 9,
+                DER = 10,
+                FRONTEND = 11;
+
+            public static Dictionary<string, int> C_MAPS = new Dictionary<string, int>
+            {
+                { "frontend", FRONTEND },
+                { "zombie_theater", KINO },
+                { "zombie_pentagon", FIVE },
+                { "zombie_cosmodrome", ASCENSION },
+                { "zombie_coast", COTD },
+                { "zombie_temple", SHANG },
+                { "zombie_cod5_prototype", NACHT },
+                { "zombie_cod5_asylum", VERRUCKT },
+                { "zombie_cod5_sumpf", SNN },
+                { "zombie_cod5_factory", DER },
+            };
 
             #region White Addresses
             public const int C_WHITEPOINTSADDRESS = 0x01C0A6C8;
@@ -129,7 +155,16 @@ namespace BoxAverageTracker
 
         #region Memory Reads
         public int TimeCount => BoxTracker.ReadInt(Constants.C_TIMEADDRESS);
-        public int MapId => BoxTracker.ReadInt(Constants.C_MAPID_ADDRESS);
+
+        public int MapId
+        {
+            get
+            {
+                string mapName = BoxTracker.ReadString(Constants.C_GMAPNAME_ADDRESS);
+                bool valid = Constants.C_MAPS.ContainsKey(mapName);
+                return valid ? Constants.C_MAPS[mapName] : 0;
+            }
+        }
 
         public int WhitePoints => BoxTracker.ReadInt(Constants.C_WHITEPOINTSADDRESS);
         public int WhiteKills => BoxTracker.ReadInt(Constants.C_WHITEKILLSADDRESS);
@@ -208,13 +243,13 @@ namespace BoxAverageTracker
         {
             new MapData()
             {
-                MapId = 5,
+                MapId = Constants.FRONTEND,
                 MapName = "Main Menu",
                 Allowed = false
             },
             new MapData()
             {
-                MapId = 37,
+                MapId = Constants.KINO,
                 MapName = "Kino Der Toten",
                 AutoDisplayWeapons = { "Thundergun" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -270,7 +305,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 77,
+                MapId = Constants.FIVE,
                 MapName = "\"FIVE\"",
                 AutoDisplayWeapons = { "Ray Gun", "Winter's howl", "M72 LAW" },
                 WeaponsBeingTraded = { "Ray Gun", "Winter's howl", "M72 LAW" },
@@ -326,7 +361,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 189,
+                MapId = Constants.ASCENSION,
                 MapName = "Ascension",
                 AutoDisplayWeapons = { "Thundergun", "Gersh" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -384,7 +419,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 85,
+                MapId = Constants.COTD,
                 MapName = "Call of The Dead",
                 AutoDisplayWeapons = { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" },
                 WeaponsBeingTraded = { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" },
@@ -442,7 +477,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 129,
+                MapId = Constants.SHANG,
                 MapName = "Shangri-La",
                 AutoDisplayWeapons = { "31-79 Jgb 215" },
                 WeaponsBeingTraded = { "31-79 Jgb 215" },
@@ -498,7 +533,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 163,
+                MapId = Constants.MOON,
                 MapName = "Moon",
                 AutoDisplayWeapons = { "Wavegun", "Gersh", "QED" },
                 WeaponsBeingTraded = { "Gersh", "QED" },
@@ -554,7 +589,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 3,
+                MapId = Constants.NACHT,
                 MapName = "Nacht Der Untoten",
                 AutoDisplayWeapons = { "Thundergun" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -585,7 +620,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 50,
+                MapId = Constants.VERRUCKT,
                 MapName = "Verruckt",
                 AutoDisplayWeapons = { "Ray Gun", "Winter's howl", "M72 LAW" },
                 WeaponsBeingTraded = { "Ray Gun", "Winter's howl", "M72 LAW" },
@@ -616,7 +651,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 99,
+                MapId = Constants.SNN,
                 MapName = "Shi No Numa",
                 AutoDisplayWeapons = { "Wunderwaffe DG-2" },
                 WeaponsBeingTraded = { "Wunderwaffe DG-2" },
@@ -647,7 +682,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = 90,
+                MapId = Constants.DER,
                 MapName = "Der Riese",
                 AutoDisplayWeapons = { "Wunderwaffe DG-2" },
                 WeaponsBeingTraded = { "Wunderwaffe DG-2" },
