@@ -16,8 +16,393 @@ namespace BoxAverageTracker
     public partial class MainWindow : Window
     {
         #region Properties
+
+        // "Box Hits : 0"
+        public static DependencyProperty BoxHitsFontFamilyProperty = DependencyProperty.Register("BoxHitsFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty BoxHitsForegroundProperty = DependencyProperty.Register("BoxHitsForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty BoxHitsSizeProperty = DependencyProperty.Register("BoxHitsSize", typeof(float), typeof(MainWindow), new PropertyMetadata(30f, SaveApplicationConfig));
+        public static DependencyProperty BoxHitsFontWeightProperty = DependencyProperty.Register("BoxHitsFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty BoxHitsFontStyleProperty = DependencyProperty.Register("BoxHitsFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily BoxHitsFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(BoxHitsFontFamilyProperty);
+            set => SetValue(BoxHitsFontFamilyProperty, value);
+        }
+
+        public System.Windows.Media.Brush BoxHitsForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(BoxHitsForegroundProperty);
+            set => SetValue(BoxHitsForegroundProperty, value);
+        }
+
+        public FontWeight BoxHitsFontWeight
+        {
+            get => (FontWeight)GetValue(BoxHitsFontWeightProperty);
+            set => SetValue(BoxHitsFontWeightProperty, value);
+        }
+
+        public FontStyle BoxHitsFontStyle
+        {
+            get => (FontStyle)GetValue(BoxHitsFontStyleProperty);
+            set => SetValue(BoxHitsFontStyleProperty, value);
+        }
+
+        public float BoxHitsSize
+        {
+            get => (float)GetValue(BoxHitsSizeProperty);
+            set => SetValue(BoxHitsSizeProperty, value);
+        }
+
+        private void SetBoxHitsFont(object sender, RoutedEventArgs e)
+        {
+            var color = (BoxHitsForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+            
+            if (BoxHitsFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (BoxHitsFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+            
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(BoxHitsFontFamily.Source, BoxHitsSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                BoxHitsFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                BoxHitsForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                BoxHitsSize = fontDialog.Font.Size;
+                BoxHitsFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                BoxHitsFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // "Current : 0"
+        public static DependencyProperty CurrentBoxFontFamilyProperty = DependencyProperty.Register("CurrentBoxFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty CurrentBoxForegroundProperty = DependencyProperty.Register("CurrentBoxForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty CurrentBoxSizeProperty = DependencyProperty.Register("CurrentBoxSize", typeof(float), typeof(MainWindow), new PropertyMetadata(25f, SaveApplicationConfig));
+        public static DependencyProperty CurrentBoxFontWeightProperty = DependencyProperty.Register("CurrentBoxFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty CurrentBoxFontStyleProperty = DependencyProperty.Register("CurrentBoxFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily CurrentBoxFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(CurrentBoxFontFamilyProperty);
+            set => SetValue(CurrentBoxFontFamilyProperty, value);
+        }
+
+        public System.Windows.Media.Brush CurrentBoxForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(CurrentBoxForegroundProperty);
+            set => SetValue(CurrentBoxForegroundProperty, value);
+        }
+
+        public FontWeight CurrentBoxFontWeight
+        {
+            get => (FontWeight)GetValue(CurrentBoxFontWeightProperty);
+            set => SetValue(CurrentBoxFontWeightProperty, value);
+        }
+
+        public FontStyle CurrentBoxFontStyle
+        {
+            get => (FontStyle)GetValue(CurrentBoxFontStyleProperty);
+            set => SetValue(CurrentBoxFontStyleProperty, value);
+        }
+
+        public float CurrentBoxSize
+        {
+            get => (float)GetValue(CurrentBoxSizeProperty);
+            set => SetValue(CurrentBoxSizeProperty, value);
+        }
+
+        private void SetCurrentBoxFont(object sender, RoutedEventArgs e)
+        {
+            var color = (CurrentBoxForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+            
+            if (CurrentBoxFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (CurrentBoxFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+            
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(CurrentBoxFontFamily.Source, CurrentBoxSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+            
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                CurrentBoxFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                CurrentBoxForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                CurrentBoxSize = fontDialog.Font.Size;
+                CurrentBoxFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                CurrentBoxFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // "Trade : 0"
+        public static DependencyProperty CurrentTradeFontFamilyProperty = DependencyProperty.Register("CurrentTradeFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty CurrentTradeForegroundProperty = DependencyProperty.Register("CurrentTradeForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty CurrentTradeSizeProperty = DependencyProperty.Register("CurrentTradeSize", typeof(float), typeof(MainWindow), new PropertyMetadata(25f, SaveApplicationConfig));
+        public static DependencyProperty CurrentTradeFontWeightProperty = DependencyProperty.Register("CurrentTradeFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty CurrentTradeFontStyleProperty = DependencyProperty.Register("CurrentTradeFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily CurrentTradeFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(CurrentTradeFontFamilyProperty);
+            set => SetValue(CurrentTradeFontFamilyProperty, value);
+        }
+
+        public System.Windows.Media.Brush CurrentTradeForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(CurrentTradeForegroundProperty);
+            set => SetValue(CurrentTradeForegroundProperty, value);
+        }
+
+        public FontWeight CurrentTradeFontWeight
+        {
+            get => (FontWeight)GetValue(CurrentTradeFontWeightProperty);
+            set => SetValue(CurrentTradeFontWeightProperty, value);
+        }
+
+        public FontStyle CurrentTradeFontStyle
+        {
+            get => (FontStyle)GetValue(CurrentTradeFontStyleProperty);
+            set => SetValue(CurrentTradeFontStyleProperty, value);
+        }
+
+        public float CurrentTradeSize
+        {
+            get => (float)GetValue(CurrentTradeSizeProperty);
+            set => SetValue(CurrentTradeSizeProperty, value);
+        }
+
+        private void SetCurrentTradeFont(object sender, RoutedEventArgs e)
+        {
+            var color = (CurrentTradeForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+            
+            if (CurrentTradeFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (CurrentTradeFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+            
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(CurrentTradeFontFamily.Source, CurrentTradeSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                CurrentTradeFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                CurrentTradeForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                CurrentTradeSize = fontDialog.Font.Size;
+                CurrentTradeFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                CurrentTradeFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // "Total Trades : 0"
+        public static DependencyProperty TotalTradesFontFamilyProperty = DependencyProperty.Register("TotalTradesFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty TotalTradesForegroundProperty = DependencyProperty.Register("TotalTradesForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty TotalTradesSizeProperty = DependencyProperty.Register("TotalTradesSize", typeof(float), typeof(MainWindow), new PropertyMetadata(25f, SaveApplicationConfig));
+        public static DependencyProperty TotalTradesFontWeightProperty = DependencyProperty.Register("TotalTradesFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty TotalTradesFontStyleProperty = DependencyProperty.Register("TotalTradesFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily TotalTradesFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(TotalTradesFontFamilyProperty);
+            set => SetValue(TotalTradesFontFamilyProperty, value);
+        }
+        public System.Windows.Media.Brush TotalTradesForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(TotalTradesForegroundProperty);
+            set => SetValue(TotalTradesForegroundProperty, value);
+        }
+        public FontWeight TotalTradesFontWeight
+        {
+            get => (FontWeight)GetValue(TotalTradesFontWeightProperty);
+            set => SetValue(TotalTradesFontWeightProperty, value);
+        }
+        public FontStyle TotalTradesFontStyle
+        {
+            get => (FontStyle)GetValue(TotalTradesFontStyleProperty);
+            set => SetValue(TotalTradesFontStyleProperty, value);
+        }
+        public float TotalTradesSize
+        {
+            get => (float)GetValue(TotalTradesSizeProperty);
+            set => SetValue(TotalTradesSizeProperty, value);
+        }
+
+        private void SetTotalTradesFont(object sender, RoutedEventArgs e)
+        {
+            var color = (TotalTradesForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+            
+            if (TotalTradesFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (TotalTradesFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+            
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(TotalTradesFontFamily.Source, TotalTradesSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                TotalTradesFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                TotalTradesForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                TotalTradesSize = fontDialog.Font.Size;
+                TotalTradesFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                TotalTradesFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // "Worst Trades : 100 | 70"
+        public static DependencyProperty WorstTradesFontFamilyProperty = DependencyProperty.Register("WorstTradesFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty WorstTradesForegroundProperty = DependencyProperty.Register("WorstTradesForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty WorstTradesSizeProperty = DependencyProperty.Register("WorstTradesSize", typeof(float), typeof(MainWindow), new PropertyMetadata(25f, SaveApplicationConfig));
+        public static DependencyProperty WorstTradesFontWeightProperty = DependencyProperty.Register("WorstTradesFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty WorstTradesFontStyleProperty = DependencyProperty.Register("WorstTradesFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily WorstTradesFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(WorstTradesFontFamilyProperty);
+            set => SetValue(WorstTradesFontFamilyProperty, value);
+        }
+        public System.Windows.Media.Brush WorstTradesForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(WorstTradesForegroundProperty);
+            set => SetValue(WorstTradesForegroundProperty, value);
+        }
+        public FontWeight WorstTradesFontWeight
+        {
+            get => (FontWeight)GetValue(WorstTradesFontWeightProperty);
+            set => SetValue(WorstTradesFontWeightProperty, value);
+        }
+        public FontStyle WorstTradesFontStyle
+        {
+            get => (FontStyle)GetValue(WorstTradesFontStyleProperty);
+            set => SetValue(WorstTradesFontStyleProperty, value);
+        }
+        public float WorstTradesSize
+        {
+            get => (float)GetValue(WorstTradesSizeProperty);
+            set => SetValue(WorstTradesSizeProperty, value);
+        }
+
+        private void SetWorstTradesFont(object sender, RoutedEventArgs e)
+        {
+            var color = (WorstTradesForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+
+            if (WorstTradesFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (WorstTradesFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(WorstTradesFontFamily.Source, WorstTradesSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                WorstTradesFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                WorstTradesForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                WorstTradesSize = fontDialog.Font.Size;
+                WorstTradesFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                WorstTradesFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // "Wunderwaffe DG-2 average : 0.00"
+        public static DependencyProperty WeaponAveragesFontFamilyProperty = DependencyProperty.Register("WeaponAveragesFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty WeaponAveragesForegroundProperty = DependencyProperty.Register("WeaponAveragesForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty WeaponAveragesSizeProperty = DependencyProperty.Register("WeaponAveragesSize", typeof(float), typeof(MainWindow), new PropertyMetadata(12.5f, SaveApplicationConfig));
+        public static DependencyProperty WeaponAveragesFontWeightProperty = DependencyProperty.Register("WeaponAveragesFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty WeaponAveragesFontStyleProperty = DependencyProperty.Register("WeaponAveragesFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily WeaponAveragesFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(WeaponAveragesFontFamilyProperty);
+            set => SetValue(WeaponAveragesFontFamilyProperty, value);
+        }
+
+        public System.Windows.Media.Brush WeaponAveragesForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(WeaponAveragesForegroundProperty);
+            set => SetValue(WeaponAveragesForegroundProperty, value);
+        }
+
+        public float WeaponAveragesSize
+        {
+            get => (float)GetValue(WeaponAveragesSizeProperty);
+            set => SetValue(WeaponAveragesSizeProperty, value);
+        }
+
+        public FontWeight WeaponAveragesFontWeight
+        {
+            get => (FontWeight)GetValue(WeaponAveragesFontWeightProperty);
+            set => SetValue(WeaponAveragesFontWeightProperty, value);
+        }
+
+        public FontStyle WeaponAveragesFontStyle
+        {
+            get => (FontStyle)GetValue(WeaponAveragesFontStyleProperty);
+            set => SetValue(WeaponAveragesFontStyleProperty, value);
+        }
+
+        private void SetWeaponAveragesFont(object sender, RoutedEventArgs e)
+        {
+            var color = (WeaponAveragesForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+
+            if (WeaponAveragesFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (WeaponAveragesFontWeight == FontWeights.Bold) fontStyle = System.Drawing.FontStyle.Bold;
+
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(WeaponAveragesFontFamily.Source, WeaponAveragesSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                WeaponAveragesFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                WeaponAveragesForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                WeaponAveragesSize = fontDialog.Font.Size;
+                WeaponAveragesFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                WeaponAveragesFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
+        // data
         public static DependencyProperty BoxHitsCountProperty = DependencyProperty.Register("BoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
-        
+        public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
+
         public static DependencyProperty CurrentBoxHitsCountProperty = DependencyProperty.Register("CurrentBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty LastBoxHitsCountProperty = DependencyProperty.Register("LastBoxHitsCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowCurrentBoxHitsProperty = DependencyProperty.Register("ShowCurrentBoxHits", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
@@ -29,29 +414,70 @@ namespace BoxAverageTracker
         public static DependencyProperty TotalTradesCountProperty = DependencyProperty.Register("TotalTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowTotalTradesProperty = DependencyProperty.Register("ShowTotalTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
 
-        public static DependencyProperty WeaponAveragesProperty = DependencyProperty.Register("WeaponAverages", typeof(ObservableCollection<KeyValuePair<string, float>>), typeof(MainWindow), new PropertyMetadata(new ObservableCollection<KeyValuePair<string, float>>()));
-        public static DependencyProperty SelectedMapProperty = DependencyProperty.Register("SelectedMap", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
+        public static DependencyProperty WorstTradesStringProperty = DependencyProperty.Register("WorstTradesString", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
+        public static DependencyProperty ShowWorstTradesProperty = DependencyProperty.Register("ShowWorstTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
+        public static DependencyProperty WorstTradesCountProperty = DependencyProperty.Register("WorstTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(3, SaveApplicationConfig));
+
+        public string WorstTradesString
+        {
+            get => Dispatcher.Invoke(() => (string)GetValue(WorstTradesStringProperty));
+            set => Dispatcher.Invoke(() => SetValue(WorstTradesStringProperty, value));
+        }
+
+        public bool ShowWorstTrades
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ShowWorstTradesProperty));
+            set => Dispatcher.Invoke(() => SetValue(ShowWorstTradesProperty, value));
+        }
+
+        public int WorstTradesCount
+        {
+            get => Dispatcher.Invoke(() => (int)GetValue(WorstTradesCountProperty));
+            set => Dispatcher.Invoke(() => SetValue(WorstTradesCountProperty, value));
+        }
+
+        private void WorstTradesSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        {
+            if (!ConfigLoaded)
+            {
+                return;
+            }
+
+            WorstTradesCount = (int)e.NewValue;
+            UpdateWorstTradesString();
+        }
+
+        private void UpdateWorstTradesString()
+        {
+            if (m_WorstTrades.Count == 0)
+            {
+                WorstTradesString = "0";
+                return;
+            }
+
+            var top = m_WorstTrades.OrderByDescending(x => x).Take(WorstTradesCount).ToList();
+            var parts = top.Select((v, i) => $"#{i + 1}: {v}");
+            WorstTradesString = string.Join(" | ", parts);
+        }
+
         public static DependencyProperty TotalHeightProperty = DependencyProperty.Register("TotalHeight", typeof(int), typeof(MainWindow), new PropertyMetadata(100, SaveApplicationConfig));
         public static DependencyProperty TotalWidthProperty = DependencyProperty.Register("TotalWidth", typeof(int), typeof(MainWindow), new PropertyMetadata(275, SaveApplicationConfig));
+
+        public static DependencyProperty SelectedMapProperty = DependencyProperty.Register("SelectedMap", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
         public static DependencyProperty AutoDisplayProperty = DependencyProperty.Register("AutoDisplay", typeof(bool), typeof(MainWindow), new PropertyMetadata(true, SaveApplicationConfig));
-        public static DependencyProperty GameConnectedStringProperty = DependencyProperty.Register("GameConnectedString", typeof(string), typeof(MainWindow), new PropertyMetadata("Game not connected"));
 
-        public static DependencyProperty TextFontFamilyProperty = DependencyProperty.Register("TextFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
-        public static DependencyProperty TextForegroundProperty = DependencyProperty.Register("TextForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
-        public static DependencyProperty TextSizeProperty = DependencyProperty.Register("TextSize", typeof(float), typeof(MainWindow), new PropertyMetadata(30f, SaveApplicationConfig));
-        public static DependencyProperty TextFontWeightProperty = DependencyProperty.Register("TextFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
-        public static DependencyProperty TextFontStyleProperty = DependencyProperty.Register("TextFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
-
-        public static DependencyProperty AverageTextFontFamilyProperty = DependencyProperty.Register("AverageTextFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
-        public static DependencyProperty AverageTextForegroundProperty = DependencyProperty.Register("AverageTextForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
-        public static DependencyProperty AverageTextSizeProperty = DependencyProperty.Register("AverageTextSize", typeof(float), typeof(MainWindow), new PropertyMetadata(12.5f, SaveApplicationConfig));
-        public static DependencyProperty AverageTextFontWeightProperty = DependencyProperty.Register("AverageTextFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
-        public static DependencyProperty AverageTextFontStyleProperty = DependencyProperty.Register("AverageTextFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
-
+        public static DependencyProperty ConfigLoadedProperty = DependencyProperty.Register("ConfigLoaded", typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
         public static DependencyProperty SetupFinishedProperty = DependencyProperty.Register("SetupFinished", typeof(bool), typeof(MainWindow), new PropertyMetadata(false));
+        public static DependencyProperty GameConnectedStringProperty = DependencyProperty.Register("GameConnectedString", typeof(string), typeof(MainWindow), new PropertyMetadata("Game not connected"));
 
         private CountWeapons countWeaponsWindow = null;
         private TradeWeapons tradeWeaponsWindow = null;
+
+        public bool ConfigLoaded
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ConfigLoadedProperty));
+            set => Dispatcher.Invoke(() => SetValue(ConfigLoadedProperty, value));
+        }
 
         public int BoxHitsCount
         {
@@ -119,70 +545,10 @@ namespace BoxAverageTracker
             set => Dispatcher.Invoke(() => SetValue(SelectedMapProperty, value));
         }
 
-        public System.Windows.Media.FontFamily TextFontFamily
-        {
-            get => (System.Windows.Media.FontFamily)GetValue(TextFontFamilyProperty);
-            set => SetValue(TextFontFamilyProperty, value);
-        }
-
-        public System.Windows.Media.Brush TextForeground
-        {
-            get => (System.Windows.Media.Brush)GetValue(TextForegroundProperty);
-            set => SetValue(TextForegroundProperty, value);
-        }
-
-        public FontWeight TextFontWeight
-        {
-            get => (FontWeight)GetValue(TextFontWeightProperty);
-            set => SetValue(TextFontWeightProperty, value);
-        }
-
-        public FontStyle TextFontStyle
-        {
-            get => (FontStyle)GetValue(TextFontStyleProperty);
-            set => SetValue(TextFontStyleProperty, value);
-        }
-
-        public float TextSize
-        {
-            get => (float)GetValue(TextSizeProperty);
-            set => SetValue(TextSizeProperty, value);
-        }
-
         public bool AutoDisplay
         {
             get => Dispatcher.Invoke(() => (bool)GetValue(AutoDisplayProperty));
             set => Dispatcher.Invoke(() => SetValue(AutoDisplayProperty, value));
-        }
-
-        public System.Windows.Media.FontFamily AverageTextFontFamily
-        {
-            get => (System.Windows.Media.FontFamily)GetValue(AverageTextFontFamilyProperty);
-            set => SetValue(AverageTextFontFamilyProperty, value);
-        }
-
-        public System.Windows.Media.Brush AverageTextForeground
-        {
-            get => (System.Windows.Media.Brush)GetValue(AverageTextForegroundProperty);
-            set => SetValue(AverageTextForegroundProperty, value);
-        }
-
-        public float AverageTextSize
-        {
-            get => (float)GetValue(AverageTextSizeProperty);
-            set => SetValue(AverageTextSizeProperty, value);
-        }
-
-        public FontWeight AverageTextFontWeight
-        {
-            get => (FontWeight)GetValue(AverageTextFontWeightProperty);
-            set => SetValue(AverageTextFontWeightProperty, value);
-        }
-
-        public FontStyle AverageTextFontStyle
-        {
-            get => (FontStyle)GetValue(AverageTextFontStyleProperty);
-            set => SetValue(AverageTextFontStyleProperty, value);
         }
 
         public int TotalHeight
@@ -213,9 +579,12 @@ namespace BoxAverageTracker
         #region Members
         private Dictionary<string, List<int>> m_WeaponsGotten = new Dictionary<string, List<int>>();
         private Dictionary<string, int> m_WeaponsBoxHits = new Dictionary<string, int>();
+
         private List<string> m_WeaponsToDisplay = new List<string>();
         private List<string> m_WeaponsToNotCount = new List<string>();
         private List<string> m_WeaponsBeingTraded = new List<string>();
+
+        private List<int> m_WorstTrades = new List<int>();
 
         private List<int> m_WhiteInventory = new List<int>();
         private List<int> m_BlueInventory = new List<int>();
@@ -280,6 +649,7 @@ namespace BoxAverageTracker
         {
             ListMaps.ContextMenu = ContextMenu = (ContextMenu)Resources["MainMenu"];
             LoadApplicationConfig();
+            ResetTracking();
 
             await Task.Run(() => {
                 try
@@ -575,7 +945,10 @@ namespace BoxAverageTracker
             SetCurrentTradeHits(0);
             SetLastTradeHits(0);
             SetLastBoxHits(0);
+            SetTotalTrades(0);
+
             SetupFinished = false;
+            WorstTradesString = "0";
 
             var newGotten = m_WeaponsGotten.ToDictionary(kv => kv.Key, kv => new List<int>());
             m_WeaponsGotten = newGotten;
@@ -851,13 +1224,18 @@ namespace BoxAverageTracker
 
                     if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
                     {
-                        SetTotalTrades(GetTotalTrades() + 1);
-                    }
-
-                    if (m_WeaponsBeingTraded.Any(x => x == gottenWeapon))
-                    {
-                        SetLastTradeHits(GetCurrentTradeHits());
+                        // current
+                        int tradeHits = GetCurrentTradeHits();
+                        SetLastTradeHits(tradeHits);
                         SetCurrentTradeHits(0);
+
+                        // total
+                        SetTotalTrades(GetTotalTrades() + 1);
+
+                        // worst
+                        m_WorstTrades.Add(tradeHits);
+                        m_WorstTrades = m_WorstTrades.OrderByDescending(x => x).ToList();
+                        UpdateWorstTradesString();
                     }
                 }
             }
@@ -1108,34 +1486,6 @@ namespace BoxAverageTracker
             Process.Start(createdFilePath);
         }
 
-        private void SetTextFont(object sender, RoutedEventArgs e)
-        {
-            var color = (TextForeground as System.Windows.Media.SolidColorBrush).Color;
-            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
-
-            if (TextFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
-            if (TextFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
-
-            var fontDialog = new System.Windows.Forms.FontDialog()
-            {
-                AllowVerticalFonts = false,
-                MinSize = 0,
-                MaxSize = 0,
-                Font = new System.Drawing.Font(TextFontFamily.Source, TextSize, fontStyle),
-                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
-                ShowColor = true,
-            };
-
-            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
-            {
-                TextFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
-                TextForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
-                TextSize = fontDialog.Font.Size;
-                TextFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
-                TextFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
-            }
-        }
-
         private void ToggleSetupFinished(object sender, RoutedEventArgs e)
         {
             if (sender is MenuItem menuItem) SetupFinished = menuItem.IsChecked;
@@ -1151,47 +1501,24 @@ namespace BoxAverageTracker
             if (sender is MenuItem menuItem) ShowCurrentBoxHits = menuItem.IsChecked;
         }
 
-        private void ToggleShowTotalTrades(object sender, RoutedEventArgs e)
-        {
-            if (sender is MenuItem menuItem) ShowTotalTrades = menuItem.IsChecked;
-        }
-
         private void ToggleShowCurrentTradeHits(object sender, RoutedEventArgs e)
         {
             if (sender is MenuItem menuItem) ShowCurrentTradeHits = menuItem.IsChecked;
         }
 
+        private void ToggleShowTotalTrades(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) ShowTotalTrades = menuItem.IsChecked;
+        }
+
+        private void ToggleShowWorstTrades(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) ShowWorstTrades = menuItem.IsChecked;
+        }
+
         private void AboutClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.MessageBox.Show("Version 2.3", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
-        }
-
-        private void SetAverageTextFont(object sender, RoutedEventArgs e)
-        {
-            var color = (AverageTextForeground as System.Windows.Media.SolidColorBrush).Color;
-            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
-
-            if (AverageTextFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
-            if (AverageTextFontWeight == FontWeights.Bold) fontStyle = System.Drawing.FontStyle.Bold;
-
-            var fontDialog = new System.Windows.Forms.FontDialog()
-            {
-                AllowVerticalFonts = false,
-                MinSize = 0,
-                MaxSize = 0,
-                Font = new System.Drawing.Font(AverageTextFontFamily.Source, AverageTextSize, fontStyle),
-                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
-                ShowColor = true,
-            };
-
-            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
-            {
-                AverageTextFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
-                AverageTextForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
-                AverageTextSize = fontDialog.Font.Size;
-                AverageTextFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
-                AverageTextFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
-            }
         }
 
         string GetConfigValue(string[] configText, string key, string defaultValue)
@@ -1212,29 +1539,81 @@ namespace BoxAverageTracker
             string boxHitsSize = GetConfigValue(fileText, "BoxHitsSize", "30");
             string boxHitsStyle = GetConfigValue(fileText, "BoxHitsStyle", "Normal");
             string boxHitsWeight = GetConfigValue(fileText, "BoxHitsWeight", "Normal");
+
+            string currentBoxFont = GetConfigValue(fileText, "CurrentBoxFont", "");
+            string currentBoxColor = GetConfigValue(fileText, "CurrentBoxColor", "#FFFFFFFF");
+            string currentBoxSize = GetConfigValue(fileText, "CurrentBoxSize", "25");
+            string currentBoxStyle = GetConfigValue(fileText, "CurrentBoxStyle", "Normal");
+            string currentBoxWeight = GetConfigValue(fileText, "CurrentBoxWeight", "Normal");
+
+            string currentTradeFont = GetConfigValue(fileText, "CurrentTradeFont", currentBoxFont);
+            string currentTradeColor = GetConfigValue(fileText, "CurrentTradeColor", currentBoxColor);
+            string currentTradeSize = GetConfigValue(fileText, "CurrentTradeSize", currentBoxSize);
+            string currentTradeStyle = GetConfigValue(fileText, "CurrentTradeStyle", currentBoxStyle);
+            string currentTradeWeight = GetConfigValue(fileText, "CurrentTradeWeight", currentBoxWeight);
+
+            string totalTradesFont = GetConfigValue(fileText, "TotalTradesFont", currentBoxFont);
+            string totalTradesColor = GetConfigValue(fileText, "TotalTradesColor", currentBoxColor);
+            string totalTradesSize = GetConfigValue(fileText, "TotalTradesSize", currentBoxSize);
+            string totalTradesStyle = GetConfigValue(fileText, "TotalTradesStyle", currentBoxStyle);
+            string totalTradesWeight = GetConfigValue(fileText, "TotalTradesWeight", currentBoxWeight);
+
+            string worstTradesFont = GetConfigValue(fileText, "WorstTradesFont", currentBoxFont);
+            string worstTradesColor = GetConfigValue(fileText, "WorstTradesColor", currentBoxColor);
+            string worstTradesSize = GetConfigValue(fileText, "WorstTradesSize", currentBoxSize);
+            string worstTradesStyle = GetConfigValue(fileText, "WorstTradesStyle", currentBoxStyle);
+            string worstTradesWeight = GetConfigValue(fileText, "WorstTradesWeight", currentBoxWeight);
+
             string averagesFont = GetConfigValue(fileText, "AveragesFont", "");
             string averagesColor = GetConfigValue(fileText, "AveragesColor", "#FFFFFFFF");
             string averagesSize = GetConfigValue(fileText, "AveragesSize", "12.5");
             string averagesStyle = GetConfigValue(fileText, "AveragesStyle", "Normal");
             string averagesWeight = GetConfigValue(fileText, "AveragesWeight", "Normal");
+
             string totalHeight = GetConfigValue(fileText, "TotalHeight", "100");
             string totalWidth = GetConfigValue(fileText, "TotalWidth", "275");
             string autoDisplay = GetConfigValue(fileText, "AutoDisplay", "True");
             string showCurrentBoxHits = GetConfigValue(fileText, "ShowCurrentBoxHits", "False");
             string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "False");
             string showTotalTrades = GetConfigValue(fileText, "ShowTotalTrades", "False");
+            string showWorstTrades = GetConfigValue(fileText, "ShowWorstTrades", "False");
+            string worstTradesCount = GetConfigValue(fileText, "WorstTradesCount", "3");
 
-            TextFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
-            TextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
-            TextSize = float.Parse(boxHitsSize);
-            TextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(boxHitsStyle);
-            TextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(boxHitsWeight);
+            BoxHitsFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
+            BoxHitsForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
+            BoxHitsSize = float.Parse(boxHitsSize);
+            BoxHitsFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(boxHitsStyle);
+            BoxHitsFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(boxHitsWeight);
 
-            AverageTextFontFamily = new System.Windows.Media.FontFamily(averagesFont);
-            AverageTextForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(averagesColor));
-            AverageTextSize = float.Parse(averagesSize);
-            AverageTextFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(averagesStyle);
-            AverageTextFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(averagesWeight);
+            CurrentBoxFontFamily = new System.Windows.Media.FontFamily(currentBoxFont);
+            CurrentBoxForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(currentBoxColor));
+            CurrentBoxSize = float.Parse(currentBoxSize);
+            CurrentBoxFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(currentBoxStyle);
+            CurrentBoxFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(currentBoxWeight);
+
+            CurrentTradeFontFamily = new System.Windows.Media.FontFamily(currentTradeFont);
+            CurrentTradeForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(currentTradeColor));
+            CurrentTradeSize = float.Parse(currentTradeSize);
+            CurrentTradeFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(currentTradeStyle);
+            CurrentTradeFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(currentTradeWeight);
+
+            TotalTradesFontFamily = new System.Windows.Media.FontFamily(totalTradesFont);
+            TotalTradesForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(totalTradesColor));
+            TotalTradesSize = float.Parse(totalTradesSize);
+            TotalTradesFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(totalTradesStyle);
+            TotalTradesFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(totalTradesWeight);
+
+            WorstTradesFontFamily = new System.Windows.Media.FontFamily(worstTradesFont);
+            WorstTradesForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(worstTradesColor));
+            WorstTradesSize = float.Parse(worstTradesSize);
+            WorstTradesFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(worstTradesStyle);
+            WorstTradesFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(worstTradesWeight);
+
+            WeaponAveragesFontFamily = new System.Windows.Media.FontFamily(averagesFont);
+            WeaponAveragesForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(averagesColor));
+            WeaponAveragesSize = float.Parse(averagesSize);
+            WeaponAveragesFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(averagesStyle);
+            WeaponAveragesFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(averagesWeight);
 
             TotalHeight = int.Parse(totalHeight);
             TotalWidth = int.Parse(totalWidth);
@@ -1242,24 +1621,57 @@ namespace BoxAverageTracker
             ShowCurrentBoxHits = bool.Parse(showCurrentBoxHits);
             ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
             ShowTotalTrades = bool.Parse(showTotalTrades);
+            ShowWorstTrades = bool.Parse(showWorstTrades);
+            WorstTradesCount = int.Parse(worstTradesCount);
+
+            ConfigLoaded = true;
         }
 
         private void SaveApplicationConfig()
         {
+            if (!ConfigLoaded)
+            {
+                return;
+            }
+
             string createdFilepath = Path.Combine(Directory.GetCurrentDirectory(), "ApplicationConfig.txt");
             var toWrite = new StringWriter();
 
-            toWrite.WriteLine("BoxHitsFont=" + TextFontFamily.Source);
-            toWrite.WriteLine("BoxHitsColor=" + (TextForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
-            toWrite.WriteLine("BoxHitsSize=" + TextSize);
-            toWrite.WriteLine("BoxHitsStyle=" + TextFontStyle);
-            toWrite.WriteLine("BoxHitsWeight=" + TextFontWeight);
+            toWrite.WriteLine("BoxHitsFont=" + BoxHitsFontFamily.Source);
+            toWrite.WriteLine("BoxHitsColor=" + (BoxHitsForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("BoxHitsSize=" + BoxHitsSize);
+            toWrite.WriteLine("BoxHitsStyle=" + BoxHitsFontStyle);
+            toWrite.WriteLine("BoxHitsWeight=" + BoxHitsFontWeight);
 
-            toWrite.WriteLine("AveragesFont=" + AverageTextFontFamily.Source);
-            toWrite.WriteLine("AveragesColor=" + (AverageTextForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
-            toWrite.WriteLine("AveragesSize=" + AverageTextSize);
-            toWrite.WriteLine("AveragesStyle=" + AverageTextFontStyle);
-            toWrite.WriteLine("AveragesWeight=" + AverageTextFontWeight);
+            toWrite.WriteLine("CurrentBoxFont=" + CurrentBoxFontFamily.Source);
+            toWrite.WriteLine("CurrentBoxColor=" + (CurrentBoxForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("CurrentBoxSize=" + CurrentBoxSize);
+            toWrite.WriteLine("CurrentBoxStyle=" + CurrentBoxFontStyle);
+            toWrite.WriteLine("CurrentBoxWeight=" + CurrentBoxFontWeight);
+
+            toWrite.WriteLine("CurrentTradeFont=" + CurrentTradeFontFamily.Source);
+            toWrite.WriteLine("CurrentTradeColor=" + (CurrentTradeForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("CurrentTradeSize=" + CurrentTradeSize);
+            toWrite.WriteLine("CurrentTradeStyle=" + CurrentTradeFontStyle);
+            toWrite.WriteLine("CurrentTradeWeight=" + CurrentTradeFontWeight);
+
+            toWrite.WriteLine("TotalTradesFont=" + TotalTradesFontFamily.Source);
+            toWrite.WriteLine("TotalTradesColor=" + (TotalTradesForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("TotalTradesSize=" + TotalTradesSize);
+            toWrite.WriteLine("TotalTradesStyle=" + TotalTradesFontStyle);
+            toWrite.WriteLine("TotalTradesWeight=" + TotalTradesFontWeight);
+
+            toWrite.WriteLine("WorstTradesFont=" + WorstTradesFontFamily.Source);
+            toWrite.WriteLine("WorstTradesColor=" + (WorstTradesForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("WorstTradesSize=" + WorstTradesSize);
+            toWrite.WriteLine("WorstTradesStyle=" + WorstTradesFontStyle);
+            toWrite.WriteLine("WorstTradesWeight=" + WorstTradesFontWeight);
+
+            toWrite.WriteLine("AveragesFont=" + WeaponAveragesFontFamily.Source);
+            toWrite.WriteLine("AveragesColor=" + (WeaponAveragesForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("AveragesSize=" + WeaponAveragesSize);
+            toWrite.WriteLine("AveragesStyle=" + WeaponAveragesFontStyle);
+            toWrite.WriteLine("AveragesWeight=" + WeaponAveragesFontWeight);
 
             toWrite.WriteLine("TotalHeight=" + TotalHeight);
             toWrite.WriteLine("TotalWidth=" + TotalWidth);
@@ -1267,6 +1679,8 @@ namespace BoxAverageTracker
             toWrite.WriteLine("ShowCurrentBoxHits=" + ShowCurrentBoxHits);
             toWrite.WriteLine("ShowCurrentTradeHits=" + ShowCurrentTradeHits);
             toWrite.WriteLine("ShowTotalTrades=" + ShowTotalTrades);
+            toWrite.WriteLine("ShowWorstTrades=" + ShowWorstTrades);
+            toWrite.WriteLine("WorstTradesCount=" + WorstTradesCount);
 
             File.WriteAllText(createdFilepath, toWrite.ToString());
         }
