@@ -334,6 +334,67 @@ namespace BoxAverageTracker
             }
         }
 
+        // "Best Trades : 1 | 2"
+        public static DependencyProperty BestTradesFontFamilyProperty = DependencyProperty.Register("BestTradesFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
+        public static DependencyProperty BestTradesForegroundProperty = DependencyProperty.Register("BestTradesForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
+        public static DependencyProperty BestTradesSizeProperty = DependencyProperty.Register("BestTradesSize", typeof(float), typeof(MainWindow), new PropertyMetadata(25f, SaveApplicationConfig));
+        public static DependencyProperty BestTradesFontWeightProperty = DependencyProperty.Register("BestTradesFontWeight", typeof(FontWeight), typeof(MainWindow), new PropertyMetadata(FontWeights.Normal, SaveApplicationConfig));
+        public static DependencyProperty BestTradesFontStyleProperty = DependencyProperty.Register("BestTradesFontStyle", typeof(FontStyle), typeof(MainWindow), new PropertyMetadata(FontStyles.Normal, SaveApplicationConfig));
+
+        public System.Windows.Media.FontFamily BestTradesFontFamily
+        {
+            get => (System.Windows.Media.FontFamily)GetValue(BestTradesFontFamilyProperty);
+            set => SetValue(BestTradesFontFamilyProperty, value);
+        }
+        public System.Windows.Media.Brush BestTradesForeground
+        {
+            get => (System.Windows.Media.Brush)GetValue(BestTradesForegroundProperty);
+            set => SetValue(BestTradesForegroundProperty, value);
+        }
+        public FontWeight BestTradesFontWeight
+        {
+            get => (FontWeight)GetValue(BestTradesFontWeightProperty);
+            set => SetValue(BestTradesFontWeightProperty, value);
+        }
+        public FontStyle BestTradesFontStyle
+        {
+            get => (FontStyle)GetValue(BestTradesFontStyleProperty);
+            set => SetValue(BestTradesFontStyleProperty, value);
+        }
+        public float BestTradesSize
+        {
+            get => (float)GetValue(BestTradesSizeProperty);
+            set => SetValue(BestTradesSizeProperty, value);
+        }
+
+        private void SetBestTradesFont(object sender, RoutedEventArgs e)
+        {
+            var color = (BestTradesForeground as System.Windows.Media.SolidColorBrush).Color;
+            System.Drawing.FontStyle fontStyle = System.Drawing.FontStyle.Regular;
+
+            if (BestTradesFontStyle == FontStyles.Italic) fontStyle = System.Drawing.FontStyle.Italic;
+            if (BestTradesFontWeight == FontWeights.Bold) fontStyle |= System.Drawing.FontStyle.Bold;
+
+            var fontDialog = new System.Windows.Forms.FontDialog()
+            {
+                AllowVerticalFonts = false,
+                MinSize = 0,
+                MaxSize = 0,
+                Font = new System.Drawing.Font(BestTradesFontFamily.Source, BestTradesSize, fontStyle),
+                Color = System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B),
+                ShowColor = true,
+            };
+
+            if (fontDialog.ShowDialog() != System.Windows.Forms.DialogResult.Cancel)
+            {
+                BestTradesFontFamily = new System.Windows.Media.FontFamily(fontDialog.Font.FontFamily.Name);
+                BestTradesForeground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(fontDialog.Color.R, fontDialog.Color.G, fontDialog.Color.B));
+                BestTradesSize = fontDialog.Font.Size;
+                BestTradesFontStyle = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Italic) ? FontStyles.Italic : FontStyles.Normal;
+                BestTradesFontWeight = fontDialog.Font.Style.HasFlag(System.Drawing.FontStyle.Bold) ? FontWeights.Bold : FontWeights.Regular;
+            }
+        }
+
         // "Wunderwaffe DG-2 average : 0.00"
         public static DependencyProperty WeaponAveragesFontFamilyProperty = DependencyProperty.Register("WeaponAveragesFontFamily", typeof(System.Windows.Media.FontFamily), typeof(MainWindow), new PropertyMetadata(new System.Windows.Media.FontFamily(), SaveApplicationConfig));
         public static DependencyProperty WeaponAveragesForegroundProperty = DependencyProperty.Register("WeaponAveragesForeground", typeof(System.Windows.Media.Brush), typeof(MainWindow), new PropertyMetadata(System.Windows.Media.Brushes.White, SaveApplicationConfig));
@@ -414,9 +475,11 @@ namespace BoxAverageTracker
         public static DependencyProperty TotalTradesCountProperty = DependencyProperty.Register("TotalTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(0));
         public static DependencyProperty ShowTotalTradesProperty = DependencyProperty.Register("ShowTotalTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
 
+        public static DependencyProperty BestTradesStringProperty = DependencyProperty.Register("BestTradesString", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
+        public static DependencyProperty ShowBestTradesProperty = DependencyProperty.Register("ShowBestTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
         public static DependencyProperty WorstTradesStringProperty = DependencyProperty.Register("WorstTradesString", typeof(string), typeof(MainWindow), new PropertyMetadata(""));
         public static DependencyProperty ShowWorstTradesProperty = DependencyProperty.Register("ShowWorstTrades", typeof(bool), typeof(MainWindow), new PropertyMetadata(false, SaveApplicationConfig));
-        public static DependencyProperty WorstTradesCountProperty = DependencyProperty.Register("WorstTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(3, SaveApplicationConfig));
+        public static DependencyProperty MaxTradesCountProperty = DependencyProperty.Register("MaxTradesCount", typeof(int), typeof(MainWindow), new PropertyMetadata(3, SaveApplicationConfig));
 
         public string WorstTradesString
         {
@@ -430,34 +493,51 @@ namespace BoxAverageTracker
             set => Dispatcher.Invoke(() => SetValue(ShowWorstTradesProperty, value));
         }
 
-        public int WorstTradesCount
+        public string BestTradesString
         {
-            get => Dispatcher.Invoke(() => (int)GetValue(WorstTradesCountProperty));
-            set => Dispatcher.Invoke(() => SetValue(WorstTradesCountProperty, value));
+            get => Dispatcher.Invoke(() => (string)GetValue(BestTradesStringProperty));
+            set => Dispatcher.Invoke(() => SetValue(BestTradesStringProperty, value));
         }
 
-        private void WorstTradesSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+        public bool ShowBestTrades
+        {
+            get => Dispatcher.Invoke(() => (bool)GetValue(ShowBestTradesProperty));
+            set => Dispatcher.Invoke(() => SetValue(ShowBestTradesProperty, value));
+        }
+
+        public int MaxTradesCount
+        {
+            get => Dispatcher.Invoke(() => (int)GetValue(MaxTradesCountProperty));
+            set => Dispatcher.Invoke(() => SetValue(MaxTradesCountProperty, value));
+        }
+
+        private void MaxTradesCountSlider_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             if (!ConfigLoaded)
             {
                 return;
             }
 
-            WorstTradesCount = (int)e.NewValue;
-            UpdateWorstTradesString();
+            MaxTradesCount = (int)e.NewValue;
+            UpdateTradesStrings();
         }
 
-        private void UpdateWorstTradesString()
+        private void UpdateTradesStrings()
         {
-            if (m_WorstTrades.Count == 0)
+            if (m_TradeHits.Count == 0)
             {
                 WorstTradesString = "0";
+                BestTradesString = "0";
                 return;
             }
 
-            var top = m_WorstTrades.OrderByDescending(x => x).Take(WorstTradesCount).ToList();
-            var parts = top.Select((v, i) => $"#{i + 1}: {v}");
-            WorstTradesString = string.Join(" | ", parts);
+            var worst = m_TradeHits.OrderByDescending(x => x).Take(MaxTradesCount).ToList();
+            var worstParts = worst.Select((v, i) => $"#{i + 1}: {v}");
+            WorstTradesString = string.Join(" | ", worstParts);
+
+            var best = m_TradeHits.OrderBy(x => x).Take(MaxTradesCount).ToList();
+            var bestParts = best.Select((v, i) => $"#{i + 1}: {v}");
+            BestTradesString = string.Join(" | ", bestParts);
         }
 
         public static DependencyProperty TotalHeightProperty = DependencyProperty.Register("TotalHeight", typeof(int), typeof(MainWindow), new PropertyMetadata(100, SaveApplicationConfig));
@@ -584,7 +664,7 @@ namespace BoxAverageTracker
         private List<string> m_WeaponsToNotCount = new List<string>();
         private List<string> m_WeaponsBeingTraded = new List<string>();
 
-        private List<int> m_WorstTrades = new List<int>();
+        private List<int> m_TradeHits = new List<int>();
 
         private List<int> m_WhiteInventory = new List<int>();
         private List<int> m_BlueInventory = new List<int>();
@@ -948,6 +1028,7 @@ namespace BoxAverageTracker
             SetTotalTrades(0);
 
             SetupFinished = false;
+            BestTradesString = "0";
             WorstTradesString = "0";
 
             var newGotten = m_WeaponsGotten.ToDictionary(kv => kv.Key, kv => new List<int>());
@@ -1233,9 +1314,9 @@ namespace BoxAverageTracker
                         SetTotalTrades(GetTotalTrades() + 1);
 
                         // worst
-                        m_WorstTrades.Add(tradeHits);
-                        m_WorstTrades = m_WorstTrades.OrderByDescending(x => x).ToList();
-                        UpdateWorstTradesString();
+                        m_TradeHits.Add(tradeHits);
+                        m_TradeHits = m_TradeHits.OrderByDescending(x => x).ToList();
+                        UpdateTradesStrings();
                     }
                 }
             }
@@ -1516,6 +1597,11 @@ namespace BoxAverageTracker
             if (sender is MenuItem menuItem) ShowWorstTrades = menuItem.IsChecked;
         }
 
+        private void ToggleShowBestTrades(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem menuItem) ShowBestTrades = menuItem.IsChecked;
+        }
+
         private void AboutClick(object sender, RoutedEventArgs e)
         {
             System.Windows.Forms.MessageBox.Show("Version 2.3", "About", System.Windows.Forms.MessageBoxButtons.OK, System.Windows.Forms.MessageBoxIcon.Information);
@@ -1564,6 +1650,12 @@ namespace BoxAverageTracker
             string worstTradesStyle = GetConfigValue(fileText, "WorstTradesStyle", currentBoxStyle);
             string worstTradesWeight = GetConfigValue(fileText, "WorstTradesWeight", currentBoxWeight);
 
+            string bestTradesFont = GetConfigValue(fileText, "BestTradesFont", currentBoxFont);
+            string bestTradesColor = GetConfigValue(fileText, "BestTradesColor", currentBoxColor);
+            string bestTradesSize = GetConfigValue(fileText, "BestTradesSize", currentBoxSize);
+            string bestTradesStyle = GetConfigValue(fileText, "BestTradesStyle", currentBoxStyle);
+            string bestTradesWeight = GetConfigValue(fileText, "BestTradesWeight", currentBoxWeight);
+
             string averagesFont = GetConfigValue(fileText, "AveragesFont", "");
             string averagesColor = GetConfigValue(fileText, "AveragesColor", "#FFFFFFFF");
             string averagesSize = GetConfigValue(fileText, "AveragesSize", "12.5");
@@ -1577,7 +1669,8 @@ namespace BoxAverageTracker
             string showCurrentTradeHits = GetConfigValue(fileText, "ShowCurrentTradeHits", "False");
             string showTotalTrades = GetConfigValue(fileText, "ShowTotalTrades", "False");
             string showWorstTrades = GetConfigValue(fileText, "ShowWorstTrades", "False");
-            string worstTradesCount = GetConfigValue(fileText, "WorstTradesCount", "3");
+            string showBestTrades = GetConfigValue(fileText, "ShowBestTrades", "False");
+            string maxTradesCount = GetConfigValue(fileText, "MaxTradesCount", "3");
 
             BoxHitsFontFamily = new System.Windows.Media.FontFamily(boxHitsFont);
             BoxHitsForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(boxHitsColor));
@@ -1603,6 +1696,12 @@ namespace BoxAverageTracker
             TotalTradesFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(totalTradesStyle);
             TotalTradesFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(totalTradesWeight);
 
+            BestTradesFontFamily = new System.Windows.Media.FontFamily(bestTradesFont);
+            BestTradesForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(bestTradesColor));
+            BestTradesSize = float.Parse(bestTradesSize);
+            BestTradesFontStyle = (FontStyle)(new FontStyleConverter()).ConvertFromString(bestTradesStyle);
+            BestTradesFontWeight = (FontWeight)(new FontWeightConverter()).ConvertFromString(bestTradesWeight);
+
             WorstTradesFontFamily = new System.Windows.Media.FontFamily(worstTradesFont);
             WorstTradesForeground = new System.Windows.Media.SolidColorBrush((System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(worstTradesColor));
             WorstTradesSize = float.Parse(worstTradesSize);
@@ -1622,7 +1721,8 @@ namespace BoxAverageTracker
             ShowCurrentTradeHits = bool.Parse(showCurrentTradeHits);
             ShowTotalTrades = bool.Parse(showTotalTrades);
             ShowWorstTrades = bool.Parse(showWorstTrades);
-            WorstTradesCount = int.Parse(worstTradesCount);
+            ShowBestTrades = bool.Parse(showBestTrades);
+            MaxTradesCount = int.Parse(maxTradesCount);
 
             ConfigLoaded = true;
         }
@@ -1661,6 +1761,12 @@ namespace BoxAverageTracker
             toWrite.WriteLine("TotalTradesStyle=" + TotalTradesFontStyle);
             toWrite.WriteLine("TotalTradesWeight=" + TotalTradesFontWeight);
 
+            toWrite.WriteLine("BestTradesFont=" + BestTradesFontFamily.Source);
+            toWrite.WriteLine("BestTradesColor=" + (BestTradesForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
+            toWrite.WriteLine("BestTradesSize=" + BestTradesSize);
+            toWrite.WriteLine("BestTradesStyle=" + BestTradesFontStyle);
+            toWrite.WriteLine("BestTradesWeight=" + BestTradesFontWeight);
+
             toWrite.WriteLine("WorstTradesFont=" + WorstTradesFontFamily.Source);
             toWrite.WriteLine("WorstTradesColor=" + (WorstTradesForeground as System.Windows.Media.SolidColorBrush).Color.ToString());
             toWrite.WriteLine("WorstTradesSize=" + WorstTradesSize);
@@ -1680,7 +1786,8 @@ namespace BoxAverageTracker
             toWrite.WriteLine("ShowCurrentTradeHits=" + ShowCurrentTradeHits);
             toWrite.WriteLine("ShowTotalTrades=" + ShowTotalTrades);
             toWrite.WriteLine("ShowWorstTrades=" + ShowWorstTrades);
-            toWrite.WriteLine("WorstTradesCount=" + WorstTradesCount);
+            toWrite.WriteLine("ShowBestTrades=" + ShowBestTrades);
+            toWrite.WriteLine("MaxTradesCount=" + MaxTradesCount);
 
             File.WriteAllText(createdFilepath, toWrite.ToString());
         }

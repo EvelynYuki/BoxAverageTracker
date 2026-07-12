@@ -26,17 +26,18 @@
 			<MenuItem Header="Show current box hits.." Click="ToggleShowCurrentBoxHits" IsChecked="{Binding ShowCurrentBoxHits}" IsCheckable="True"/>
 			<MenuItem Header="Show current trade hits..." Click="ToggleShowCurrentTradeHits" IsChecked="{Binding ShowCurrentTradeHits}" IsCheckable="True"/>
 			<MenuItem Header="Show total trades..." Click="ToggleShowTotalTrades" IsChecked="{Binding ShowTotalTrades}" IsCheckable="True"/>
+			<MenuItem Header="Show best trades..." Click="ToggleShowBestTrades" IsChecked="{Binding ShowBestTrades}" IsCheckable="True"/>
 			<MenuItem Header="Show worst trades..." Click="ToggleShowWorstTrades" IsChecked="{Binding ShowWorstTrades}" IsCheckable="True"/>
 			<MenuItem StaysOpenOnClick="True">
 				<MenuItem.Header>
 					<StackPanel Orientation="Horizontal" Width="200">
 						<TextBlock Text="Max : " VerticalAlignment="Center"/>
-						<TextBlock Text="{Binding WorstTradesCount}" VerticalAlignment="Center" MinWidth="20"/>
+						<TextBlock Text="{Binding MaxTradesCount}" VerticalAlignment="Center" MinWidth="20"/>
 						<Slider Minimum="1" Maximum="10" Width="120" VerticalAlignment="Center" Margin="5,0,0,0"
-								Value="{Binding WorstTradesCount, Mode=TwoWay}"
+								Value="{Binding MaxTradesCount, Mode=TwoWay}"
 								IsSnapToTickEnabled="True"
 								TickFrequency="1"
-								ValueChanged="WorstTradesSlider_Changed"/>
+								ValueChanged="MaxTradesCountSlider_Changed"/>
 					</StackPanel>
 				</MenuItem.Header>
 			</MenuItem>
@@ -44,6 +45,7 @@
 			<MenuItem Header="Set current box hits font..." Click="SetCurrentBoxFont" IsCheckable="False"/>
 			<MenuItem Header="Set current trade hits font..." Click="SetCurrentTradeFont" IsCheckable="False"/>
 			<MenuItem Header="Set total trades font..." Click="SetTotalTradesFont" IsCheckable="False"/>
+			<MenuItem Header="Set best trades font..." Click="SetBestTradesFont" IsCheckable="False"/>
 			<MenuItem Header="Set worst trades font..." Click="SetWorstTradesFont" IsCheckable="False"/>
 			<MenuItem Header="Set averages font..." Click="SetWeaponAveragesFont" IsCheckable="False"/>
 			<MenuItem Header="Counting..." Click="ShowCounting" IsCheckable="False"/>
@@ -155,6 +157,24 @@
 								   FontWeight="{Binding TotalTradesFontWeight, ElementName=BoxAverageTrackerWindow}"
 								   FontStyle="{Binding TotalTradesFontStyle, ElementName=BoxAverageTrackerWindow}"
 								   Visibility="{Binding ShowTotalTrades, Converter={StaticResource BoolToVis}}"/>
+					</StackPanel>
+
+					<StackPanel Orientation="Horizontal">
+						<TextBlock Text="  Best trades : "
+							   FontFamily="{Binding BestTradesFontFamily}"
+							   FontSize="{Binding BestTradesSize}"
+							   Foreground="{Binding BestTradesForeground}"
+							   FontWeight="{Binding BestTradesFontWeight, ElementName=BoxAverageTrackerWindow}"
+							   FontStyle="{Binding BestTradesFontStyle, ElementName=BoxAverageTrackerWindow}"
+							   Visibility="{Binding ShowBestTrades, Converter={StaticResource BoolToVis}}"/>
+
+						<TextBlock Text="{Binding BestTradesString}"
+								   FontFamily="{Binding BestTradesFontFamily}"
+								   FontSize="{Binding BestTradesSize}"
+								   Foreground="{Binding BestTradesForeground}"
+								   FontWeight="{Binding BestTradesFontWeight, ElementName=BoxAverageTrackerWindow}"
+								   FontStyle="{Binding BestTradesFontStyle, ElementName=BoxAverageTrackerWindow}"
+								   Visibility="{Binding ShowBestTrades, Converter={StaticResource BoolToVis}}"/>
 					</StackPanel>
 
 					<StackPanel Orientation="Horizontal">
