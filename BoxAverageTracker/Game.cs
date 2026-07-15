@@ -4,7 +4,7 @@ namespace BoxAverageTracker
 {
     public class MapData
     {
-        public int MapId { get; set; }
+        public string MapId { get; set; }
         public string MapName { get; set; }
         public bool Allowed { get; set; } = true; // allowed by default
 
@@ -21,7 +21,7 @@ namespace BoxAverageTracker
         string[] ProcessNames { get; }
 
         int TimeCount { get; }
-        int MapId { get; }
+        string MapId { get; }
 
         // player data
         int WhitePoints { get; }

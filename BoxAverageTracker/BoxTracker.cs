@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -42,7 +43,7 @@ namespace BoxAverageTracker
 
         public static Process m_BlackOpsProcess = null;
         public static IntPtr? m_ProcessHandle = IntPtr.Zero;
-        public static IGame currentGame = null;
+        public static IGame currentGame = SupportedGames.ToList()[0];
         #endregion
 
         #region Game Process
@@ -147,7 +148,7 @@ namespace BoxAverageTracker
             return null;
         }
 
-        public static MapData GetMapDataById(int id)
+        public static MapData GetMapDataById(string id)
         {
             foreach (var mapData in currentGame.MapData)
             {

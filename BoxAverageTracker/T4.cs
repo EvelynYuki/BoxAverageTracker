@@ -44,7 +44,7 @@ namespace BoxAverageTracker
 
         #region Memory Reads
         public int TimeCount => 0;
-        public int MapId => 0;
+        public string MapId => "";
 
         public int WhitePoints => 0;
         public int WhiteKills => 0;

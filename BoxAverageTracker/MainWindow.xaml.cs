@@ -804,7 +804,7 @@ namespace BoxAverageTracker
                     // map restarted
                     if (mapUpdated)
                     {
-                        UpdateSelectedMap(mapId);
+                        UpdateSelectedMap(mapData);
                         RefreshWeaponAverages();
                         ResetTracking();
                         continue;
@@ -1040,17 +1040,8 @@ namespace BoxAverageTracker
             WeaponAverages = new ObservableCollection<KeyValuePair<string, float>>(WeaponAverages.Select(kv => new KeyValuePair<string, float>(kv.Key, 0f)));
         }
 
-        private void UpdateSelectedMap(int mapId)
+        private void UpdateSelectedMap(MapData mapData)
         {
-            MapData mapData = BoxTracker.GetMapDataById(mapId);
-            if (mapData == null)
-            {
-                SetSelectedMap("Main Menu");
-                m_WeaponsToDisplay = new List<string>();
-                m_WeaponsBeingTraded = new List<string>();
-                return;
-            }
-
             string mapName = mapData.MapName;
             if (SelectedMap != mapName)
             {
@@ -1291,7 +1282,7 @@ namespace BoxAverageTracker
             var dictContains = dict.ContainsKey(changedWeaponId);
             if (dict != null && dict.ContainsKey(changedWeaponId))
             {
-                int mapId = BoxTracker.currentGame.MapId;
+                string mapId = BoxTracker.currentGame.MapId;
                 var papSet = BoxTracker.GetMapDataById(mapId).UpgradedWeaponIds;
                 bool isPap = papSet != null && papSet.Contains(changedWeaponId);
 

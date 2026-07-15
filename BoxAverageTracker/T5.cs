@@ -9,32 +9,6 @@ namespace BoxAverageTracker
             public const int C_TIMEADDRESS = 0x01A79870;
             public const int C_GMAPNAME_ADDRESS = 0x02562950;
 
-            public const int KINO = 1,
-                FIVE = 2,
-                ASCENSION = 3,
-                COTD = 4,
-                SHANG = 5,
-                MOON = 6,
-                NACHT = 7,
-                VERRUCKT = 8,
-                SNN = 9,
-                DER = 10,
-                FRONTEND = 11;
-
-            public static Dictionary<string, int> C_MAPS = new Dictionary<string, int>
-            {
-                { "frontend", FRONTEND },
-                { "zombie_theater", KINO },
-                { "zombie_pentagon", FIVE },
-                { "zombie_cosmodrome", ASCENSION },
-                { "zombie_coast", COTD },
-                { "zombie_temple", SHANG },
-                { "zombie_cod5_prototype", NACHT },
-                { "zombie_cod5_asylum", VERRUCKT },
-                { "zombie_cod5_sumpf", SNN },
-                { "zombie_cod5_factory", DER },
-            };
-
             #region White Addresses
             public const int C_WHITEPOINTSADDRESS = 0x01C0A6C8;
             public const int C_WHITEKILLSADDRESS = 0x01C0A6CC;
@@ -145,7 +119,7 @@ namespace BoxAverageTracker
 
         public bool HasHitBox(int prevPoints, int currPoints, int prevKills, int currKills, int prevDowns, int currDowns)
         {
-            bool isMoon = MapId == 163;
+            bool isMoon = MapId == "zombie_moon";
             return prevDowns == currDowns
                 && ((prevPoints - currPoints >= 920 && prevPoints - currPoints <= 950)
                 || (prevPoints - currPoints >= 880 && prevPoints - currPoints <= 900 && currKills - prevKills == 1)
@@ -156,15 +130,7 @@ namespace BoxAverageTracker
         #region Memory Reads
         public int TimeCount => BoxTracker.ReadInt(Constants.C_TIMEADDRESS);
 
-        public int MapId
-        {
-            get
-            {
-                string mapName = BoxTracker.ReadString(Constants.C_GMAPNAME_ADDRESS);
-                bool valid = Constants.C_MAPS.ContainsKey(mapName);
-                return valid ? Constants.C_MAPS[mapName] : 0;
-            }
-        }
+        public string MapId => BoxTracker.ReadString(Constants.C_GMAPNAME_ADDRESS);
 
         public int WhitePoints => BoxTracker.ReadInt(Constants.C_WHITEPOINTSADDRESS);
         public int WhiteKills => BoxTracker.ReadInt(Constants.C_WHITEKILLSADDRESS);
@@ -243,13 +209,13 @@ namespace BoxAverageTracker
         {
             new MapData()
             {
-                MapId = Constants.FRONTEND,
+                MapId = "frontend",
                 MapName = "Main Menu",
                 Allowed = false
             },
             new MapData()
             {
-                MapId = Constants.KINO,
+                MapId = "zombie_theater",
                 MapName = "Kino Der Toten",
                 AutoDisplayWeapons = { "Thundergun" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -305,7 +271,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.FIVE,
+                MapId = "zombie_pentagon",
                 MapName = "\"FIVE\"",
                 AutoDisplayWeapons = { "Ray Gun", "Winter's howl", "M72 LAW" },
                 WeaponsBeingTraded = { "Ray Gun", "Winter's howl", "M72 LAW" },
@@ -361,7 +327,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.ASCENSION,
+                MapId = "zombie_cosmodrome",
                 MapName = "Ascension",
                 AutoDisplayWeapons = { "Thundergun", "Gersh" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -419,7 +385,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.COTD,
+                MapId = "zombie_coast",
                 MapName = "Call of The Dead",
                 AutoDisplayWeapons = { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" },
                 WeaponsBeingTraded = { "VR-11", "Scavenger", "Ray Gun", "M72 LAW" },
@@ -477,7 +443,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.SHANG,
+                MapId = "zombie_temple",
                 MapName = "Shangri-La",
                 AutoDisplayWeapons = { "31-79 Jgb 215" },
                 WeaponsBeingTraded = { "31-79 Jgb 215" },
@@ -533,7 +499,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.MOON,
+                MapId = "zombie_moon",
                 MapName = "Moon",
                 AutoDisplayWeapons = { "Wavegun", "Gersh", "QED" },
                 WeaponsBeingTraded = { "Gersh", "QED" },
@@ -589,7 +555,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.NACHT,
+                MapId = "zombie_cod5_prototype",
                 MapName = "Nacht Der Untoten",
                 AutoDisplayWeapons = { "Thundergun" },
                 WeaponsBeingTraded = { "Thundergun" },
@@ -620,7 +586,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.VERRUCKT,
+                MapId = "zombie_cod5_asylum",
                 MapName = "Verruckt",
                 AutoDisplayWeapons = { "Ray Gun", "Winter's howl", "M72 LAW" },
                 WeaponsBeingTraded = { "Ray Gun", "Winter's howl", "M72 LAW" },
@@ -651,7 +617,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.SNN,
+                MapId = "zombie_cod5_sumpf",
                 MapName = "Shi No Numa",
                 AutoDisplayWeapons = { "Wunderwaffe DG-2" },
                 WeaponsBeingTraded = { "Wunderwaffe DG-2" },
@@ -682,7 +648,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.DER,
+                MapId = "zombie_cod5_factory",
                 MapName = "Der Riese",
                 AutoDisplayWeapons = { "Wunderwaffe DG-2" },
                 WeaponsBeingTraded = { "Wunderwaffe DG-2" },

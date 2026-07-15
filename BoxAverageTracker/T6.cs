@@ -6,28 +6,6 @@ namespace BoxAverageTracker
     {
         static class Constants
         {
-            #region Maps
-            public const int C_MAPID_MAIN_MENU = 67;
-            public const int C_MAPID_TRANZIT = 1;
-            public const int C_MAPID_DEPOT = 2;
-            public const int C_MAPID_FARM = 3;
-            public const int C_MAPID_TOWN = 4;
-            public const int C_MAPID_NUKETOWN = 5;
-            public const int C_MAPID_MOTD = 6;
-            public const int C_MAPID_DIERISE = 7;
-            public const int C_MAPID_BURIED = 8;
-            public const int C_MAPID_ORIGINS = 9;
-
-            public static Dictionary<string, int> C_MAPS = new Dictionary<string, int>
-            {
-                { "zm_nuked", C_MAPID_NUKETOWN },
-                { "zm_buried", C_MAPID_BURIED },
-                { "zm_prison", C_MAPID_MOTD },
-                { "zm_highrise", C_MAPID_DIERISE },
-                { "zm_tomb", C_MAPID_ORIGINS },
-            };
-            #endregion
-
             #region Addresses
             public const int C_TIMEADDRESS = 0x290B8BC;
 
@@ -141,19 +119,18 @@ namespace BoxAverageTracker
                 || prevPoints - currPoints == 10);
         }
 
-        public int MapId
+        public string MapId
         {
             get
             {
                 if (BoxTracker.ReadInt(Constants.C_INGAME_ADDRESS) == 0)
                 {
-                    return Constants.C_MAPID_MAIN_MENU;
+                    return "Main Menu";
                 }
 
                 string mapName = MapName;
                 string gameType = GameType;
                 string startLocation = StartLocation;
-                bool valid = Constants.C_MAPS.ContainsKey(mapName);
 
                 // survival maps
                 if (mapName == "zm_transit")
@@ -161,18 +138,18 @@ namespace BoxAverageTracker
                     // actual transit is always zclassic
                     if (gameType == "zclassic")
                     {
-                        return Constants.C_MAPID_TRANZIT;
+                        return "zm_transit";
                     }
 
                     switch (startLocation)
                     {
-                        case "transit": return Constants.C_MAPID_DEPOT;
-                        case "farm": return Constants.C_MAPID_FARM;
-                        case "town": return Constants.C_MAPID_TOWN;
+                        case "transit": return "zm_transit_depot";
+                        case "farm": return "zm_transit_farm";
+                        case "town": return "zm_transit_town";
                     }
                 }
 
-                return valid ? Constants.C_MAPS[mapName] : -1;
+                return mapName;
             }
         }
 
@@ -266,13 +243,13 @@ namespace BoxAverageTracker
         {
             new MapData()
             {
-                MapId = Constants.C_MAPID_MAIN_MENU,
+                MapId = "",
                 MapName = "Main Menu",
                 Allowed = false
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_TRANZIT,
+                MapId = "zm_transit",
                 MapName = "Tranzit",
                 AutoDisplayWeapons = { "Ray Gun", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Ray Gun", "Ray Gun MKII" },
@@ -372,7 +349,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_DEPOT,
+                MapId = "zm_transit_depot",
                 MapName = "Bus Depot",
                 AutoDisplayWeapons = { "Ray Gun", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Ray Gun", "Ray Gun MKII" },
@@ -407,7 +384,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_FARM,
+                MapId = "zm_transit_farm",
                 MapName = "Farm",
                 AutoDisplayWeapons = { "Ray Gun", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Ray Gun", "Ray Gun MKII" },
@@ -442,7 +419,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_TOWN,
+                MapId = "zm_transit_town",
                 MapName = "Town",
                 AutoDisplayWeapons = { "Ray Gun", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Ray Gun", "Ray Gun MKII" },
@@ -542,7 +519,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_MOTD,
+                MapId = "zm_prison",
                 MapName = "Mob of The Dead",
                 AutoDisplayWeapons = { "Blundergat", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Blundergat", "Ray Gun MKII" },
@@ -605,7 +582,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_NUKETOWN,
+                MapId = "zm_nuked",
                 MapName = "Nuketown",
                 AutoDisplayWeapons = { "Ray Gun", "Ray Gun MKII" },
                 WeaponsBeingTraded = { "Ray Gun", "Ray Gun MKII" },
@@ -718,7 +695,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_BURIED,
+                MapId = "zm_buried",
                 MapName = "Buried",
                 AutoDisplayWeapons = { "Monkey Bombs", "Time Bomb" },
                 WeaponsBeingTraded = { "Monkey Bombs", "Time Bomb" },
@@ -800,7 +777,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_DIERISE,
+                MapId = "zm_highrise",
                 MapName = "Die Rise",
                 AutoDisplayWeapons = { "Sliquifier" },
                 WeaponsBeingTraded = { "Sliquifier" },
@@ -901,7 +878,7 @@ namespace BoxAverageTracker
             },
             new MapData()
             {
-                MapId = Constants.C_MAPID_ORIGINS,
+                MapId = "zm_tomb",
                 MapName = "Origins",
                 AutoDisplayWeapons = { "War Machine", "Monkey Bombs" },
                 WeaponsBeingTraded = { "War Machine", "Monkey Bombs" },
