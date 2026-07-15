@@ -1,7 +1,7 @@
 # BoxAverageTracker
 An automatic box tracker for Black Ops & Black Ops II.
 
-# [DOWNLOAD](https://gitlab.com/-/project/72694878/uploads/89f660c9c3b714f04798c39be45d7ec0/BoxAverageTracker.exe)
+# [DOWNLOAD](https://gitlab.com/-/project/72694878/uploads/4d672f8625246201baa751e15272c9fb/BoxAverageTracker.exe)
 
 ## Using the Tracker
 1. Simply open it along side the game.
@@ -16,6 +16,9 @@ Note: Black Ops II support is currently experimental.
 	- You can customize what weapons are being tracked as "traded".
 - Ability to display the amount of hits that you have on the current box.
 - "Setup Finished" is now a toggle.
+- Each section's font can be adjusted individually.
+- Ability to show your total trades.
+- Toggle for both best and worst trades, this is configurable by setting the "Max" slider to any amount that you want to show.
 
 ## Credits
 - Furret for making the original.
