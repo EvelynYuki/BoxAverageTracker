@@ -1031,6 +1031,8 @@ namespace BoxAverageTracker
             BestTradesString = "0";
             WorstTradesString = "0";
 
+            m_TradeHits = new List<int>();
+
             var newGotten = m_WeaponsGotten.ToDictionary(kv => kv.Key, kv => new List<int>());
             m_WeaponsGotten = newGotten;
 
