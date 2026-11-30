@@ -1,12 +1,12 @@
 # BoxAverageTracker
-An automatic box tracker for Black Ops & Black Ops II.
+An automatic mystery box stats tracker for T5 & T6.
 
-# [DOWNLOAD](https://gitlab.com/-/project/72694878/uploads/4d672f8625246201baa751e15272c9fb/BoxAverageTracker.exe)
+## [DOWNLOAD](https://github.com/EvelynYuki/BoxAverageTracker/releases/download/2.3/BoxAverageTracker.exe)
 
 ## Using the Tracker
 1. Simply open it along side the game.
 2. Once you have all your weapons, right click it and click "Finish Setup".
-3. If using Plutonium, disable the anticheat by clicking the smaller button next to the play button.
+3. If using Plutonium, make sure you are on the [Competitive version](https://b2.wtf/tools/competitive-launcher) for it to work.
 
 Note: Black Ops II support is currently experimental.
 
